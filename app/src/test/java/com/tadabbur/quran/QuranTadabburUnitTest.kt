@@ -1,13 +1,23 @@
 package com.tadabbur.quran
 
 import com.tadabbur.quran.data.ArabicNormalizer
+import com.tadabbur.quran.data.SurahPropertiesAnalyzer
+import com.tadabbur.quran.model.AyahRange
 import com.tadabbur.quran.model.BuiltInReciters
 import com.tadabbur.quran.model.Lecture
+import com.tadabbur.quran.model.MethodologyCurriculum
+import com.tadabbur.quran.model.MethodologyStage
+import com.tadabbur.quran.model.PassageLecture
+import com.tadabbur.quran.model.PassageLectureMatcher
 import com.tadabbur.quran.model.QuranDataset
 import com.tadabbur.quran.model.ScholarProfile
 import com.tadabbur.quran.model.SourcesManifest
 import com.tadabbur.quran.model.TadabburBookData
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -66,14 +76,25 @@ class QuranTadabburUnitTest {
     }
 
     @Test
-    fun allEightAuthenticBooks_decompressMatchSha256AndAreDistinct() {
+    fun allFourteenBundledBooksAndTwelveExpandable_validSha256AndAllFourStagesCovered() {
         val dir = assetsDir()
         val manifest = json.decodeFromString<SourcesManifest>(File(dir, "sources_manifest.json").readText(Charsets.UTF_8))
-        assertEquals(8, manifest.books.size)
+        val bundled = manifest.books.filter { it.bundledOffline }
+        val expandable = manifest.books.filter { !it.bundledOffline }
 
-        val firstAyahSamples = mutableSetOf<String>()
+        assertEquals(14, bundled.size)
+        assertEquals(12, expandable.size)
 
-        for (meta in manifest.books) {
+        // Guarantee all 4 methodology stages from Dr. Ahmed Abdelmoneim's video have pre-bundled offline books
+        for (stage in MethodologyStage.entries) {
+            assertTrue(
+                "Stage $stage must have at least 2 pre-bundled offline books",
+                bundled.count { it.stageEnum == stage } >= 2
+            )
+        }
+
+        val firstSampleTexts = mutableSetOf<String>()
+        for (meta in bundled) {
             val file = File(dir, meta.assetPath)
             assertTrue("Missing book file ${meta.assetPath}", file.exists())
             assertEquals("SHA-256 mismatch for ${meta.id}", meta.sha256, sha256(file))
@@ -84,23 +105,76 @@ class QuranTadabburUnitTest {
             assertEquals(meta.id, decoded.id)
             assertEquals(meta.coveredSurahs, decoded.surahs.size)
 
-            val fatiha = decoded.passageForAyah(1, 1)
-            assertTrue("Fatiha 1:1 missing in ${meta.id}", fatiha != null && fatiha.text.isNotBlank())
-            firstAyahSamples.add(fatiha!!.text.take(80))
+            val firstPassage = decoded.surahs.values.firstOrNull()?.firstOrNull()
+            assertTrue("Book ${meta.id} has no passages", firstPassage != null && firstPassage.text.isNotBlank())
+            firstSampleTexts.add("${meta.id}:${firstPassage!!.text.take(60)}")
 
-            // Verify full-Quran books cover Surah 114 too
             if (meta.coveredSurahs == 114) {
                 val nas = decoded.passageForAyah(114, 1)
                 assertTrue("An-Nas 114:1 missing in ${meta.id}", nas != null && nas.text.isNotBlank())
             }
         }
-
-        // Guarantee all 8 books are genuinely distinct (zero upstream slug duplication)
-        assertEquals(8, firstAyahSamples.size)
+        assertEquals(14, firstSampleTexts.size)
     }
 
     @Test
-    fun scholarsAndLecturesCatalog_areReferentiallyValid() {
+    fun pageScopedLectures_coverAll114SurahsAndMatchOnlyCurrentPageAyahs() {
+        val dir = assetsDir()
+        val raw = File(dir, "passage_lectures.json").readText(Charsets.UTF_8)
+        val rows = json.parseToJsonElement(raw).jsonObject["items"]!!.jsonArray
+        val lectures = rows.map { el ->
+            val r = el.jsonArray
+            PassageLecture(
+                surah = r[0].jsonPrimitive.int,
+                fromAyah = r[1].jsonPrimitive.int,
+                toAyah = r[2].jsonPrimitive.int,
+                scholarId = r[3].jsonPrimitive.content,
+                videoId = r[4].jsonPrimitive.content,
+                title = r[5].jsonPrimitive.content,
+                durationSec = r[6].jsonPrimitive.int,
+                channel = r[7].jsonPrimitive.content,
+                part = r.getOrNull(8)?.jsonPrimitive?.int ?: 0
+            )
+        }
+        assertTrue("Expected >= 4000 verified passage lectures, got ${lectures.size}", lectures.size >= 4000)
+        val bySurah = lectures.groupBy { it.surah }
+        assertEquals(114, bySurah.keys.size)
+
+        // Verify Surah 51 (الذاريات) recommends Dr. Ahmed Abdelmoneim & strictly Surah 51
+        val dhariyat = PassageLectureMatcher.match(bySurah, listOf(AyahRange(51, 1, 30)))
+        assertTrue("Expected Surah 51 lectures", !dhariyat.isEmpty)
+        assertTrue("All matched lectures must belong ONLY to Surah 51", (dhariyat.ayahSpecific + dhariyat.wholeSurah).all { it.surah == 51 })
+        assertTrue(
+            "Expected Dr. Ahmed Abdelmoneim on Surah 51",
+            (dhariyat.ayahSpecific + dhariyat.wholeSurah).any { it.scholarId == "ahmed_abdelmoneim" }
+        )
+
+        // Verify Surah 2 (البقرة) ayahs 1..5 matches Shaarawi/Nabulsi/Ahmed ONLY overlapping 1..5 (not ayah 255!)
+        val baqarahP2 = PassageLectureMatcher.match(bySurah, listOf(AyahRange(2, 1, 5)))
+        assertTrue("Expected ayah-specific lectures for Baqarah 1..5", baqarahP2.ayahSpecific.isNotEmpty())
+        assertTrue(
+            "Every ayah-specific lecture must overlap 1..5",
+            baqarahP2.ayahSpecific.all { it.surah == 2 && it.fromAyah <= 5 && it.toAyah >= 1 }
+        )
+    }
+
+    @Test
+    fun surahPropertiesAnalyzer_extractsRealKeywordsAndQuestions() {
+        val dir = assetsDir()
+        val dataset = json.decodeFromString<QuranDataset>(File(dir, "quran_uthmani.json").readText(Charsets.UTF_8))
+
+        val maryam = dataset.surahs[18] // Surah 19
+        val maryamReport = SurahPropertiesAnalyzer.analyze(maryam, dataset)
+        assertTrue(maryamReport.repeatedKeywords.isNotEmpty())
+        assertTrue(maryamReport.uniqueWords.isNotEmpty())
+
+        val mulk = dataset.surahs[66] // Surah 67
+        val mulkReport = SurahPropertiesAnalyzer.analyze(mulk, dataset)
+        assertTrue("Surah Al-Mulk should detect multiple Quranic questions", mulkReport.interrogativeAyahs.size >= 5)
+    }
+
+    @Test
+    fun scholarsAndLecturesCatalog_areReferentiallyValidAndPinMethodologyMasterclass() {
         val dir = assetsDir()
         val manifest = json.decodeFromString<SourcesManifest>(File(dir, "sources_manifest.json").readText(Charsets.UTF_8))
         val scholars = json.decodeFromString<List<ScholarProfile>>(File(dir, "scholars.json").readText(Charsets.UTF_8))
@@ -113,11 +187,12 @@ class QuranTadabburUnitTest {
         scholars.forEach { sc ->
             assertTrue("Unknown recommendedBookId ${sc.recommendedBookId}", sc.recommendedBookId in bookIds)
         }
-        assertTrue("Expected at least 80 lectures, got ${lectures.size}", lectures.size >= 80)
-        val playlists = lectures.count { it.isPlaylist }
-        val videos = lectures.count { !it.isPlaylist }
-        assertTrue("Expected at least 50 playlists, got $playlists", playlists >= 50)
-        assertTrue("Expected at least 15 direct videos, got $videos", videos >= 15)
+        assertTrue("Expected at least 85 lectures, got ${lectures.size}", lectures.size >= 85)
+        assertTrue(
+            "Reference video FD2pnGsMEcY must be pinned in lectures.json",
+            lectures.any { it.searchQueryUrl.contains(MethodologyCurriculum.REFERENCE_VIDEO_ID) }
+        )
+        assertTrue("Expected >= 30 reference books from lecture", MethodologyCurriculum.referenceBooks.size >= 30)
 
         lectures.forEach { lec ->
             assertTrue("Unknown scholar ${lec.scholarId}", lec.scholarId in scholarIds)

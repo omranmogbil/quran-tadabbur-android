@@ -389,7 +389,7 @@ private fun SurahListRow(
     onOpenPage: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenPassages),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenPage),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
@@ -433,16 +433,16 @@ private fun SurahListRow(
                     }
                 }
                 Text(
-                    text = "${surah.revelationArabic} • ${ArabicNormalizer.toArabicDigits(surah.ayahCount)} آية • الجزء ${ArabicNormalizer.toArabicDigits(surah.startJuz)}",
+                    text = "${surah.revelationArabic} • ${ArabicNormalizer.toArabicDigits(surah.ayahCount)} آية • ص ${ArabicNormalizer.toArabicDigits(surah.startPage)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             OutlinedButton(
-                onClick = onOpenPage,
+                onClick = onOpenPassages,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
             ) {
-                Text("ص ${ArabicNormalizer.toArabicDigits(surah.startPage)}", style = MaterialTheme.typography.labelSmall)
+                Text("تدبر", style = MaterialTheme.typography.labelSmall)
             }
         }
     }

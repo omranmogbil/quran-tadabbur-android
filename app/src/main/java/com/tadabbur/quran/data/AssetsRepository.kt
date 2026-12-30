@@ -2,6 +2,10 @@ package com.tadabbur.quran.data
 
 import android.content.Context
 import com.tadabbur.quran.model.Ayah
+import com.tadabbur.quran.model.AyahRange
+import com.tadabbur.quran.model.PassageLecture
+import com.tadabbur.quran.model.PassageLectureMatcher
+import com.tadabbur.quran.model.RelevantLectures
 import com.tadabbur.quran.model.JuzInfo
 import com.tadabbur.quran.model.Lecture
 import com.tadabbur.quran.model.MushafPageInfo
@@ -14,6 +18,11 @@ import com.tadabbur.quran.model.Surah
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.util.Calendar
 
 data class BundledContent(
@@ -23,11 +32,21 @@ data class BundledContent(
     val lectures: List<Lecture>,
     val juzList: List<JuzInfo>,
     val pages: List<MushafPageInfo>,
-    val normalizedAyahIndex: List<IndexedAyah>
+    val normalizedAyahIndex: List<IndexedAyah>,
+    val passageLecturesBySurah: Map<Int, List<PassageLecture>> = emptyMap()
 ) {
     fun pageByNumber(pageNumber: Int): MushafPageInfo? =
         pages.getOrNull(pageNumber - 1)?.takeIf { it.pageNumber == pageNumber }
             ?: pages.firstOrNull { it.pageNumber == pageNumber }
+
+    /** Only the lectures that talk about these exact on-screen ayat / surahs. */
+    fun relevantLectures(ranges: List<AyahRange>): RelevantLectures =
+        PassageLectureMatcher.match(passageLecturesBySurah, ranges, scholars.map { it.id })
+
+    fun relevantLecturesForPage(vararg pages: MushafPageInfo?): RelevantLectures =
+        relevantLectures(pages.filterNotNull().flatMap { p ->
+            p.segments.map { seg -> AyahRange(seg.surah.number, seg.ayahs.first().numberInSurah, seg.ayahs.last().numberInSurah) }
+        })
 }
 
 data class IndexedAyah(
@@ -112,11 +131,37 @@ class AssetsRepository(private val context: Context) {
             lectures = lectures,
             juzList = juzFirstSeen.values.sortedBy { it.juzNumber },
             pages = pages,
-            normalizedAyahIndex = indexedAyahs
+            normalizedAyahIndex = indexedAyahs,
+            passageLecturesBySurah = loadPassageLectures().groupBy { it.surah }
         )
         cached = bundle
         bundle
     }
+
+    /**
+     * Compact rows: [surah, fromAyah, toAyah, scholarId, videoId, title, durationSec, channel, part]
+     * (fromAyah = 0 → whole-surah tafsir).
+     */
+    private fun loadPassageLectures(): List<PassageLecture> = runCatching {
+        val raw = context.assets.open("passage_lectures.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        val rows = json.parseToJsonElement(raw).jsonObject["items"]?.jsonArray ?: JsonArray(emptyList())
+        rows.mapNotNull { el ->
+            runCatching {
+                val r = el.jsonArray
+                PassageLecture(
+                    surah = r[0].jsonPrimitive.int,
+                    fromAyah = r[1].jsonPrimitive.int,
+                    toAyah = r[2].jsonPrimitive.int,
+                    scholarId = r[3].jsonPrimitive.content,
+                    videoId = r[4].jsonPrimitive.content,
+                    title = r[5].jsonPrimitive.content,
+                    durationSec = r[6].jsonPrimitive.int,
+                    channel = r[7].jsonPrimitive.content,
+                    part = r.getOrNull(8)?.jsonPrimitive?.int ?: 0
+                )
+            }.getOrNull()
+        }
+    }.getOrDefault(emptyList())
 
     private inline fun <reified T> readAsset(fileName: String): T {
         val raw = context.assets.open(fileName).bufferedReader(Charsets.UTF_8).use { it.readText() }

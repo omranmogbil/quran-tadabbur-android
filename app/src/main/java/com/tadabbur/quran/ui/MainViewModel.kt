@@ -36,9 +36,9 @@ import java.util.UUID
 enum class MainTab(val titleAr: String) {
     HOME("الرئيسية"),
     MUSHAF("المصحف"),
-    TADABBUR("التدبر"),
+    TADABBUR("المنهج"),
     LECTURES("المحاضرات"),
-    JOURNAL("دفتري")
+    JOURNAL("التخلّق")
 }
 
 sealed interface ReaderDestination {
@@ -56,11 +56,16 @@ data class MainUiState(
     val showSourcesVerificationSheet: Boolean = false,
     val verifiedChecksums: Map<String, Boolean> = emptyMap(),
     val isVerifyingChecksums: Boolean = false,
-    // Authentic book loading
+    // Authentic book loading + on-demand encyclopedias
     val activeBookData: TadabburBookData? = null,
+    val activeSurahPassagesOverride: Pair<String, List<TadabburPassage>>? = null,
     val isLoadingBook: Boolean = false,
+    val downloadedBookIds: Set<String> = emptySet(),
+    val downloadingBookId: String? = null,
+    val bookDownloadProgress: Float = 0f,
+    val loadingOnDemandBookId: String? = null,
     val dailyPassageText: String? = null,
-    // Multi-book Ayah comparison
+    // Multi-book Ayah comparison (4-stage methodology inspector)
     val comparedAyahRef: AyahRef? = null,
     val comparedBooksMap: Map<String, TadabburPassage?> = emptyMap(),
     val isComparingBooks: Boolean = false,
@@ -87,6 +92,13 @@ data class MainUiState(
     val activeBookMeta: TadabburBookMeta?
         get() = content?.manifest?.books?.firstOrNull { it.id == settings.selectedBookId }
             ?: content?.manifest?.books?.firstOrNull()
+
+    fun isBookOffline(meta: TadabburBookMeta): Boolean =
+        meta.bundledOffline || downloadedBookIds.contains(meta.id)
+
+    fun surahProgress(surahNumber: Int): com.tadabbur.quran.model.SurahStudyProgress =
+        settings.surahProgressMap[surahNumber.toString()]
+            ?: com.tadabbur.quran.model.SurahStudyProgress(surahNumber = surahNumber)
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -116,6 +128,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
                 val initialBookMeta = bundle.manifest.books.firstOrNull { it.id == settings.selectedBookId }
                     ?: bundle.manifest.books.first()
+                val downloadedIds = bookRepo.listDownloadedBookIds()
 
                 val restoredTab = runCatching { MainTab.valueOf(settings.lastActiveTab) }.getOrDefault(MainTab.HOME)
                 val restoredDest: ReaderDestination? = when (settings.lastDestinationType) {
@@ -137,6 +150,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         content = bundle,
                         activeTab = restoredTab,
                         readerDest = restoredDest,
+                        downloadedBookIds = downloadedIds,
                         journal = journal.sortedByDescending { e -> e.updatedAtMillis },
                         bookmarks = bookmarks.sortedByDescending { b -> b.createdAtMillis },
                         userLectures = userLectures,
@@ -179,16 +193,121 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val meta = bundle.manifest.books.firstOrNull { it.id == bookId } ?: return
         persistSettings(_uiState.value.settings.copy(selectedBookId = bookId))
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoadingBook = true) }
+            _uiState.update { it.copy(isLoadingBook = true, activeSurahPassagesOverride = null) }
             val loaded = bookRepo.getBook(meta)
-            _uiState.update { it.copy(activeBookData = loaded, isLoadingBook = false) }
+            if (loaded != null) {
+                _uiState.update { it.copy(activeBookData = loaded, isLoadingBook = false) }
+            } else {
+                // On-demand encyclopedia: fetch the currently viewed Surah right away!
+                val targetSurah = when (val d = _uiState.value.readerDest) {
+                    is ReaderDestination.SurahView -> d.surahNumber
+                    is ReaderDestination.PageView -> d.highlightSurah ?: _uiState.value.settings.lastSurahNumber
+                    null -> _uiState.value.settings.lastSurahNumber
+                }.coerceIn(1, 114)
+                val passages = bookRepo.getOrFetchSurahPassages(meta, targetSurah)
+                _uiState.update {
+                    it.copy(
+                        activeBookData = null,
+                        activeSurahPassagesOverride = "${meta.id}_$targetSurah" to passages,
+                        isLoadingBook = false,
+                        statusToast = if (passages.isEmpty()) "تعذّر جلب ${meta.shortTitle} حالياً — تحقق من الاتصال أو حمّله للاستخدام أوفلاين" else null
+                    )
+                }
+            }
+            // If inspecting an ayah right now and this book wasn't loaded for it yet, fetch it on demand!
+            val ref = _uiState.value.comparedAyahRef
+            if (ref != null && _uiState.value.comparedBooksMap[bookId] == null) {
+                loadBookPassageOnDemand(bookId, ref.surah, ref.ayah)
+            }
+        }
+    }
+
+    fun ensureActiveBookForSurah(surahNumber: Int) {
+        val state = _uiState.value
+        val meta = state.activeBookMeta ?: return
+        if (state.isBookOffline(meta)) return
+        val key = "${meta.id}_$surahNumber"
+        if (state.activeSurahPassagesOverride?.first == key) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingBook = true) }
+            val passages = bookRepo.getOrFetchSurahPassages(meta, surahNumber)
+            _uiState.update {
+                it.copy(
+                    activeSurahPassagesOverride = key to passages,
+                    isLoadingBook = false
+                )
+            }
+        }
+    }
+
+    fun loadBookPassageOnDemand(bookId: String, surahNumber: Int, ayahNumber: Int) {
+        val bundle = _uiState.value.content ?: return
+        val meta = bundle.manifest.books.firstOrNull { it.id == bookId } ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(loadingOnDemandBookId = bookId) }
+            val passage = bookRepo.getPassageForAyahOnDemand(meta, surahNumber, ayahNumber)
+            _uiState.update { state ->
+                val updatedMap = state.comparedBooksMap.toMutableMap().apply {
+                    put(bookId, passage)
+                }
+                state.copy(
+                    comparedBooksMap = updatedMap,
+                    loadingOnDemandBookId = if (state.loadingOnDemandBookId == bookId) null else state.loadingOnDemandBookId,
+                    statusToast = if (passage == null) "لا يوجد نص مسجّل لهذه الآية في ${meta.shortTitle} (أو تحقق من الاتصال)" else null
+                )
+            }
+        }
+    }
+
+    fun downloadBookOffline(bookId: String) {
+        val bundle = _uiState.value.content ?: return
+        val meta = bundle.manifest.books.firstOrNull { it.id == bookId } ?: return
+        if (_uiState.value.downloadingBookId != null) {
+            _uiState.update { it.copy(statusToast = "يجري حالياً تحميل كتاب آخر، يرجى الانتظار...") }
+            return
+        }
+        if (_uiState.value.isBookOffline(meta)) {
+            _uiState.update { it.copy(statusToast = "«${meta.shortTitle}» متاح بالفعل بالكامل أوفلاين") }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    downloadingBookId = bookId,
+                    bookDownloadProgress = 0.02f,
+                    statusToast = "بدأ تحميل «${meta.shortTitle}» كاملاً للاستخدام أوفلاين..."
+                )
+            }
+            val ok = bookRepo.downloadFullBookOffline(meta) { progress ->
+                _uiState.update { it.copy(bookDownloadProgress = progress) }
+            }
+            val nextDownloaded = bookRepo.listDownloadedBookIds()
+            _uiState.update {
+                it.copy(
+                    downloadingBookId = null,
+                    bookDownloadProgress = 0f,
+                    downloadedBookIds = nextDownloaded,
+                    statusToast = if (ok) "تم تحميل «${meta.shortTitle}» بالكامل! يعمل الآن ١٠٠٪ أوفلاين"
+                    else "تعذّر تحميل «${meta.shortTitle}» — تحقق من الاتصال بالإنترنت وأعد المحاولة"
+                )
+            }
+            if (ok && _uiState.value.settings.selectedBookId == bookId) {
+                selectBook(bookId)
+            }
         }
     }
 
     fun buildPassagesForSurah(surahNumber: Int): List<DisplayPassageBlock> {
-        val bundle = _uiState.value.content ?: return emptyList()
+        val state = _uiState.value
+        val bundle = state.content ?: return emptyList()
         val surah = assetsRepo.findSurah(bundle, surahNumber) ?: return emptyList()
-        return bookRepo.buildPassageBlocks(surah, _uiState.value.activeBookData)
+        val meta = state.activeBookMeta
+        if (meta != null && !state.isBookOffline(meta)) {
+            val key = "${meta.id}_$surahNumber"
+            val overrideList = state.activeSurahPassagesOverride?.takeIf { it.first == key }?.second.orEmpty()
+            return bookRepo.buildPassageBlocksFromList(surah, overrideList)
+        }
+        return bookRepo.buildPassageBlocks(surah, state.activeBookData)
     }
 
     fun loadAyahComparison(surahNumber: Int, ayahNumber: Int) {
@@ -385,7 +504,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val results = LinkedHashMap<String, Boolean>()
             val quranSha = bookRepo.computeAssetSha256("quran_uthmani.json")
             results["quran_uthmani"] = (quranSha == manifest.quranSource.sha256)
-            for (b in manifest.books) {
+            val bundledBooks = manifest.books.filter { it.bundledOffline && it.assetPath.isNotBlank() && it.sha256.isNotBlank() }
+            for (b in bundledBooks) {
                 val sha = bookRepo.computeAssetSha256(b.assetPath)
                 results[b.id] = (sha == b.sha256)
             }
@@ -394,11 +514,58 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 it.copy(
                     verifiedChecksums = results,
                     isVerifyingChecksums = false,
-                    statusToast = if (allOk) "تم التحقق من سلامة المصحف وجميع الكتب الثمانية بنجاح (SHA-256 مطابق ١٠٠٪)"
+                    statusToast = if (allOk) "تم التحقق من سلامة المصحف وجميع الكتب المدمجة (${bundledBooks.size} كتاباً) بنجاح (SHA-256 مطابق ١٠٠٪)"
                     else "تنبيه: تعذّر تطابق بصمة أحد الملفات."
                 )
             }
         }
+    }
+
+    // ─── مشروع معايشة سورة (منهج د. أحمد عبد المنعم) ───
+    fun setActiveMuayashahSurah(surahNumber: Int) {
+        val clamped = surahNumber.coerceIn(1, 114)
+        persistSettings(_uiState.value.settings.copy(activeMuayashahSurahNumber = clamped))
+    }
+
+    fun toggleSurahMilestone(surahNumber: Int, milestoneId: String) {
+        val cur = _uiState.value.settings
+        val key = surahNumber.toString()
+        val existing = cur.surahProgressMap[key] ?: com.tadabbur.quran.model.SurahStudyProgress(surahNumber = surahNumber)
+        val nextSet = if (existing.completedMilestones.contains(milestoneId)) {
+            existing.completedMilestones - milestoneId
+        } else {
+            existing.completedMilestones + milestoneId
+        }
+        val updated = existing.copy(
+            completedMilestones = nextSet,
+            updatedAtMillis = System.currentTimeMillis()
+        )
+        persistSettings(cur.copy(surahProgressMap = cur.surahProgressMap + (key to updated)))
+    }
+
+    fun updateSurahMuayashahNotes(surahNumber: Int, centralIssue: String, personalConcern: String) {
+        val cur = _uiState.value.settings
+        val key = surahNumber.toString()
+        val existing = cur.surahProgressMap[key] ?: com.tadabbur.quran.model.SurahStudyProgress(surahNumber = surahNumber)
+        val updated = existing.copy(
+            surahCentralIssue = centralIssue.trim(),
+            personalConcern = personalConcern.trim(),
+            updatedAtMillis = System.currentTimeMillis()
+        )
+        persistSettings(cur.copy(surahProgressMap = cur.surahProgressMap + (key to updated)))
+        _uiState.update { it.copy(statusToast = "تم حفظ قضية السورة وهموم المعايشة بنجاح") }
+    }
+
+    fun incrementSurahQiyamCount(surahNumber: Int) {
+        val cur = _uiState.value.settings
+        val key = surahNumber.toString()
+        val existing = cur.surahProgressMap[key] ?: com.tadabbur.quran.model.SurahStudyProgress(surahNumber = surahNumber)
+        val updated = existing.copy(
+            qiyamCount = existing.qiyamCount + 1,
+            updatedAtMillis = System.currentTimeMillis()
+        )
+        persistSettings(cur.copy(surahProgressMap = cur.surahProgressMap + (key to updated)))
+        _uiState.update { it.copy(statusToast = "تقبّل الله! تم تسجيل قيام الليل بهذه السورة (${updated.qiyamCount} مرة)") }
     }
 
     fun openLecture(lectureId: String?) {
@@ -510,7 +677,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         sourceBookId: String,
         title: String,
         content: String,
-        actionPlan: String
+        actionPlan: String,
+        realityAndConcern: String = ""
     ) {
         val now = System.currentTimeMillis()
         val current = _uiState.value.journal
@@ -523,6 +691,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         sourceBookId = sourceBookId,
                         title = title.trim(),
                         content = content.trim(),
+                        realityAndConcern = realityAndConcern.trim(),
                         actionPlan = actionPlan.trim(),
                         updatedAtMillis = now
                     )
@@ -537,6 +706,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     sourceBookId = sourceBookId,
                     title = title.trim(),
                     content = content.trim(),
+                    realityAndConcern = realityAndConcern.trim(),
                     actionPlan = actionPlan.trim(),
                     createdAtMillis = now,
                     updatedAtMillis = now
@@ -547,7 +717,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update {
             it.copy(
                 journal = next,
-                statusToast = "تم حفظ وقفتك التدبرية في دفترك بنجاح"
+                statusToast = "تم حفظ وقفة المعايشة والتخلّق في دفترك بنجاح"
             )
         }
         viewModelScope.launch { storageRepo.saveJournal(next) }

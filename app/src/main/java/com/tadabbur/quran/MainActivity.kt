@@ -94,11 +94,11 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
             val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE ||
                 configuration.screenWidthDp > configuration.screenHeightDp
             val useNavigationRail = isLandscape && maxWidth >= 600.dp && readerDest == null
-            val isImmersiveMushaf = readerDest is ReaderDestination.PageView
+            val isImmersiveReader = readerDest != null
 
             Scaffold(
                 snackbarHost = { SnackbarHost(snackbarHostState) },
-                contentWindowInsets = if (isImmersiveMushaf) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
+                contentWindowInsets = if (isImmersiveReader) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
                 bottomBar = {
                     Column {
                         MiniAudioPlayerBar(
@@ -202,6 +202,12 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                     onSwitchToPassageMode = { viewModel.setReaderMode(ReaderMode.PASSAGE_TADABBUR) },
                                     onSetTabletPageMode = { viewModel.setTabletPageMode(it) },
                                     onSelectBook = { viewModel.selectBook(it) },
+                                    onLoadBookOnDemand = { bid, s, a -> viewModel.loadBookPassageOnDemand(bid, s, a) },
+                                    onDownloadBookOffline = { viewModel.downloadBookOffline(it) },
+                                    onSetActiveMuayashahSurah = { viewModel.setActiveMuayashahSurah(it) },
+                                    onToggleSurahMilestone = { s, mId -> viewModel.toggleSurahMilestone(s, mId) },
+                                    onSaveSurahMuayashahNotes = { s, issue, concern -> viewModel.updateSurahMuayashahNotes(s, issue, concern) },
+                                    onIncrementSurahQiyam = { viewModel.incrementSurahQiyamCount(it) },
                                     onInspectAyah = { s, a -> viewModel.loadAyahComparison(s, a) },
                                     onClearInspectAyah = { viewModel.clearAyahComparison() },
                                     onMarkStoppedAyah = { s, a -> viewModel.markStoppedAyah(s, a) },
@@ -221,7 +227,8 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                             readerDest is ReaderDestination.SurahView -> {
                                 val passageBlocks = remember(
                                     readerDest.surahNumber,
-                                    uiState.activeBookData
+                                    uiState.activeBookData,
+                                    uiState.activeSurahPassagesOverride
                                 ) {
                                     viewModel.buildPassagesForSurah(readerDest.surahNumber)
                                 }
@@ -246,6 +253,13 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                     },
                                     onSetReaderMode = { viewModel.setReaderMode(it) },
                                     onSelectBook = { viewModel.selectBook(it) },
+                                    onEnsureActiveBookForSurah = { viewModel.ensureActiveBookForSurah(it) },
+                                    onLoadBookOnDemand = { bid, s, a -> viewModel.loadBookPassageOnDemand(bid, s, a) },
+                                    onDownloadBookOffline = { viewModel.downloadBookOffline(it) },
+                                    onSetActiveMuayashahSurah = { viewModel.setActiveMuayashahSurah(it) },
+                                    onToggleSurahMilestone = { s, mId -> viewModel.toggleSurahMilestone(s, mId) },
+                                    onSaveSurahMuayashahNotes = { s, issue, concern -> viewModel.updateSurahMuayashahNotes(s, issue, concern) },
+                                    onIncrementSurahQiyam = { viewModel.incrementSurahQiyamCount(it) },
                                     onInspectAyah = { s, a -> viewModel.loadAyahComparison(s, a) },
                                     onClearInspectAyah = { viewModel.clearAyahComparison() },
                                     onMarkStoppedAyah = { s, a -> viewModel.markStoppedAyah(s, a) },
@@ -304,12 +318,16 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                     MainTab.TADABBUR -> TadabburHubScreen(
                                         uiState = uiState,
                                         content = content,
-                                        onSelectBookAndOpen = { bookId ->
-                                            viewModel.selectBook(bookId)
-                                            viewModel.resumeStoppedAyah(false)
-                                        },
-                                        onOpenScholarLectures = { viewModel.openLecturesForScholar(it) },
-                                        onOpenSourcesVerification = { viewModel.setShowSourcesVerification(true) }
+                                        onSelectBook = { viewModel.selectBook(it) },
+                                        onDownloadBookOffline = { viewModel.downloadBookOffline(it) },
+                                        onOpenMushafPage = { p, s, a -> viewModel.openMushafPage(p, s, a) },
+                                        onOpenSurah = { s, a -> viewModel.openSurah(s, a) },
+                                        onSetActiveMuayashahSurah = { viewModel.setActiveMuayashahSurah(it) },
+                                        onToggleSurahMilestone = { s, mId -> viewModel.toggleSurahMilestone(s, mId) },
+                                        onSaveSurahMuayashahNotes = { s, issue, concern -> viewModel.updateSurahMuayashahNotes(s, issue, concern) },
+                                        onIncrementSurahQiyam = { viewModel.incrementSurahQiyamCount(it) },
+                                        onOpenSourcesVerification = { viewModel.setShowSourcesVerification(true) },
+                                        onOpenScholarLectures = { viewModel.openLecturesForScholar(it) }
                                     )
 
                                     MainTab.LECTURES -> LecturesScreen(

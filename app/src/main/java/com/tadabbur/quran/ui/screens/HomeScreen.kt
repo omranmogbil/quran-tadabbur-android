@@ -103,8 +103,9 @@ fun HomeScreen(
                                         tint = TadabburColors.GoldPrimary,
                                         modifier = Modifier.size(14.dp)
                                     )
+                                    val offlineCount = content.manifest.books.count { uiState.isBookOffline(it) }
                                     Text(
-                                        text = "٨ كتب تدبر وتفسير موثّقة أوفلاين • تحقق من المصادر",
+                                        text = "${ArabicNormalizer.toArabicDigits(offlineCount)} كتاباً موثّقاً أوفلاين • منهج د. أحمد عبد المنعم",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = TadabburColors.GoldPrimary
                                     )
@@ -112,14 +113,14 @@ fun HomeScreen(
                             }
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                text = "تدبّر القرآن الكريم",
+                                text = "تدبّر ومعايشة القرآن",
                                 fontFamily = EditorialFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 28.sp,
+                                fontSize = 27.sp,
                                 color = Color(0xFFFAF6EE)
                             )
                             Text(
-                                text = "مصحف بالصفحة (٦٠٤ ص) + سرد تدبري موثّق لكل آية ومقطع",
+                                text = "منهج معايشة السورة (الإجمالي ← الأثر ← اللغة والبلاغة ← المعايشة والتخلّق)",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color(0xFFD5E5DF)
                             )
@@ -181,7 +182,7 @@ fun HomeScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Button(
-                                        onClick = { onResumeStopped(false) },
+                                        onClick = { onResumeStopped(true) },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = TadabburColors.GoldPrimary,
                                             contentColor = TadabburColors.EmeraldDark
@@ -189,16 +190,16 @@ fun HomeScreen(
                                         modifier = Modifier.weight(1f),
                                         contentPadding = PaddingValues(vertical = 8.dp, horizontal = 8.dp)
                                     ) {
-                                        Text("بالمقاطع والتدبر", style = MaterialTheme.typography.labelLarge)
+                                        Text("بصفحة المصحف", style = MaterialTheme.typography.labelLarge)
                                     }
                                     OutlinedButton(
-                                        onClick = { onResumeStopped(true) },
+                                        onClick = { onResumeStopped(false) },
                                         border = BorderStroke(1.dp, TadabburColors.GoldPrimary),
                                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
                                         modifier = Modifier.weight(1f),
                                         contentPadding = PaddingValues(vertical = 8.dp, horizontal = 8.dp)
                                     ) {
-                                        Text("بصفحة المصحف", style = MaterialTheme.typography.labelLarge)
+                                        Text("بالمقاطع والتدبر", style = MaterialTheme.typography.labelLarge)
                                     }
                                 }
                             }

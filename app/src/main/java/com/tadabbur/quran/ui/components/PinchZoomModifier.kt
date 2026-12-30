@@ -58,32 +58,34 @@ fun Modifier.pinchToZoomFont(
             var liveSize = latestFontSize
 
             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            do {
-                val event = awaitPointerEvent(pass = PointerEventPass.Initial)
-                val pressedCount = event.changes.count { it.pressed }
-                if (pressedCount >= 2) {
-                    val zoom = event.calculateZoom()
-                    if (zoom != 1f) {
-                        accumulatedZoom *= zoom
-                        if (!isPinching && abs(1f - accumulatedZoom) > 0.03f) {
-                            isPinching = true
-                            liveSize = latestFontSize
-                            latestOnActive(true)
+            try {
+                do {
+                    val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+                    val pressedCount = event.changes.count { it.pressed }
+                    if (pressedCount >= 2) {
+                        val zoom = event.calculateZoom()
+                        if (zoom != 1f) {
+                            accumulatedZoom *= zoom
+                            if (!isPinching && abs(1f - accumulatedZoom) > 0.03f) {
+                                isPinching = true
+                                liveSize = latestFontSize
+                                latestOnActive(true)
+                            }
+                            if (isPinching) {
+                                liveSize = (liveSize * zoom).coerceIn(minSp, maxSp)
+                                latestOnPreview(liveSize)
+                                event.changes.forEach { it.consume() }
+                            }
                         }
-                        if (isPinching) {
-                            liveSize = (liveSize * zoom).coerceIn(minSp, maxSp)
-                            latestOnPreview(liveSize)
-                            event.changes.forEach { it.consume() }
-                        }
+                    } else if (isPinching) {
+                        event.changes.forEach { it.consume() }
                     }
-                } else if (isPinching) {
-                    event.changes.forEach { it.consume() }
+                } while (event.changes.any { it.pressed })
+            } finally {
+                if (isPinching) {
+                    latestOnCommit(liveSize)
+                    latestOnActive(false)
                 }
-            } while (event.changes.any { it.pressed })
-
-            if (isPinching) {
-                latestOnCommit(liveSize)
-                latestOnActive(false)
             }
         }
     }

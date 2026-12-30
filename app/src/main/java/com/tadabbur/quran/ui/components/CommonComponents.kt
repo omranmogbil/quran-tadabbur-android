@@ -36,6 +36,7 @@ import com.tadabbur.quran.audio.AudioUiState
 import com.tadabbur.quran.data.ArabicNormalizer
 import com.tadabbur.quran.model.Ayah
 import com.tadabbur.quran.model.JournalEntry
+import com.tadabbur.quran.model.MethodologyStage
 import com.tadabbur.quran.model.ScholarProfile
 import com.tadabbur.quran.model.SourcesManifest
 import com.tadabbur.quran.model.Surah
@@ -91,6 +92,12 @@ fun AyahMultiBookComparisonContent(
     ayahNotes: List<JournalEntry>,
     isDark: Boolean,
     tadabburFontSizeSp: Float = 16f,
+    downloadedBookIds: Set<String> = emptySet(),
+    downloadingBookId: String? = null,
+    bookDownloadProgress: Float = 0f,
+    loadingOnDemandBookId: String? = null,
+    onLoadBookOnDemand: ((String) -> Unit)? = null,
+    onDownloadBookOffline: ((String) -> Unit)? = null,
     onPreviewTadabburFont: ((Float) -> Unit)? = null,
     onCommitTadabburFont: ((Float) -> Unit)? = null,
     onTadabburPinchActive: ((Boolean) -> Unit)? = null,
@@ -103,8 +110,19 @@ fun AyahMultiBookComparisonContent(
 ) {
     val context = LocalContext.current
     val activeBook = books.firstOrNull { it.id == selectedBookId } ?: books.firstOrNull()
-    val activeAccent = activeBook?.let { TadabburColors.parseHex(it.accentHex) } ?: TadabburColors.EmeraldPrimary
-    val passage = activeBook?.let { comparedBooksMap[it.id] }
+    var activeStage by remember(selectedBookId) {
+        mutableStateOf(activeBook?.stageEnum ?: MethodologyStage.IJMALI)
+    }
+    val stageBooks = remember(books, activeStage) {
+        books.filter { it.stageEnum == activeStage }.ifEmpty { books }
+    }
+    val displayedBook = remember(activeBook, stageBooks) {
+        if (activeBook != null && stageBooks.any { it.id == activeBook.id }) activeBook
+        else stageBooks.firstOrNull() ?: activeBook
+    }
+    val activeAccent = displayedBook?.let { TadabburColors.parseHex(it.accentHex) } ?: TadabburColors.EmeraldPrimary
+    val passage = displayedBook?.let { comparedBooksMap[it.id] }
+    val isDisplayedOffline = displayedBook?.let { it.bundledOffline || downloadedBookIds.contains(it.id) } ?: true
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -128,7 +146,6 @@ fun AyahMultiBookComparisonContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            // Explicit Stop Marker Button
             FilledTonalButton(
                 onClick = onMarkStoppedHere,
                 colors = ButtonDefaults.filledTonalButtonColors(
@@ -187,7 +204,7 @@ fun AyahMultiBookComparisonContent(
             ) {
                 Icon(Icons.Rounded.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("تدوين", style = MaterialTheme.typography.labelMedium)
+                Text("تدوين التخلّق", style = MaterialTheme.typography.labelMedium)
             }
             IconButton(onClick = onToggleBookmark) {
                 Icon(
@@ -199,9 +216,9 @@ fun AyahMultiBookComparisonContent(
             IconButton(onClick = {
                 val share = buildString {
                     appendLine("${ayah.textUthmani} ﴿${surah.shortName}: ${ayah.numberInSurah}﴾")
-                    if (passage != null && activeBook != null) {
+                    if (passage != null && displayedBook != null) {
                         appendLine()
-                        appendLine("— من كتاب «${activeBook.title}» (${activeBook.author}):")
+                        appendLine("— من كتاب «${displayedBook.title}» (${displayedBook.author}):")
                         appendLine(passage.text.take(900))
                     }
                 }
@@ -219,19 +236,56 @@ fun AyahMultiBookComparisonContent(
             }
         }
 
-        // 8 Authentic Books Switcher
-        Text(
-            text = "مقارنة كتب التدبر والتفسير الموثّقة (${ArabicNormalizer.toArabicDigits(books.size)} كتب أوفلاين):",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
-        )
+        // ─── منهجية د. أحمد عبد المنعم: المراحل الأربع لدراسة الآية ───
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = "مراحل مدارسة الآية (منهج د. أحمد عبد المنعم):",
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary
+            )
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(MethodologyStage.entries, key = { it.name }) { stage ->
+                    val sel = stage == activeStage
+                    FilterChip(
+                        selected = sel,
+                        onClick = {
+                            activeStage = stage
+                            val firstInStage = books.firstOrNull { it.stageEnum == stage && (it.bundledOffline || downloadedBookIds.contains(it.id)) }
+                                ?: books.firstOrNull { it.stageEnum == stage }
+                            if (firstInStage != null) onSelectBook(firstInStage.id)
+                        },
+                        label = {
+                            Text(
+                                text = stage.shortTabAr,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium
+                                )
+                            )
+                        }
+                    )
+                }
+            }
+            Text(
+                text = activeStage.subtitleAr,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        // Books inside the selected Methodology Stage
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(books, key = { it.id }) { book ->
-                val sel = book.id == selectedBookId
+            items(stageBooks, key = { it.id }) { book ->
+                val sel = book.id == displayedBook?.id
                 val acc = TadabburColors.parseHex(book.accentHex)
+                val isOffline = book.bundledOffline || downloadedBookIds.contains(book.id)
                 val hasText = comparedBooksMap[book.id] != null
                 Surface(
-                    modifier = Modifier.clickable { onSelectBook(book.id) },
+                    modifier = Modifier.clickable {
+                        onSelectBook(book.id)
+                        if (!isOffline && !hasText) {
+                            onLoadBookOnDemand?.invoke(book.id)
+                        }
+                    },
                     shape = RoundedCornerShape(12.dp),
                     color = if (sel) acc else MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, if (sel) acc else MaterialTheme.colorScheme.outline)
@@ -241,25 +295,26 @@ fun AyahMultiBookComparisonContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
+                        if (!isOffline && !hasText) {
+                            Icon(
+                                imageVector = Icons.Rounded.CloudDownload,
+                                contentDescription = "متاح للتحميل",
+                                tint = if (sel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
                         Text(
                             text = book.shortTitle,
                             style = MaterialTheme.typography.labelMedium,
                             color = if (sel) Color.White else MaterialTheme.colorScheme.onSurface
                         )
-                        if (!isComparing && !hasText) {
-                            Text(
-                                text = "—",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (sel) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
                 }
             }
         }
 
-        // Verbatim Book Content Box (supports independent 2-finger pinch-to-zoom for Tadabbur text!)
-        if (activeBook != null) {
+        // Verbatim Book Content Box (independent 2-finger pinch-to-zoom for Tadabbur text!)
+        if (displayedBook != null) {
             val pinchMod = if (onPreviewTadabburFont != null && onCommitTadabburFont != null) {
                 Modifier.pinchToZoomFont(
                     currentFontSizeSp = tadabburFontSizeSp,
@@ -289,12 +344,12 @@ fun AyahMultiBookComparisonContent(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = activeBook.title,
+                                text = displayedBook.title,
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = activeAccent
                             )
                             Text(
-                                text = activeBook.author,
+                                text = "${displayedBook.author} • ${displayedBook.schoolTag}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -314,15 +369,53 @@ fun AyahMultiBookComparisonContent(
                         }
                     }
 
+                    if (displayedBook.methodologyRole.isNotBlank()) {
+                        Text(
+                            text = "✦ موقعه في المنهج: ${displayedBook.methodologyRole}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = activeAccent.copy(alpha = 0.9f)
+                        )
+                    }
+
+                    if (displayedBook.cautionNote.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color(0xFFFFB300).copy(alpha = 0.15f),
+                            border = BorderStroke(0.8.dp, Color(0xFFD49B00).copy(alpha = 0.5f))
+                        ) {
+                            Text(
+                                text = "⚠ ${displayedBook.cautionNote}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxWidth().padding(8.dp)
+                            )
+                        }
+                    }
+
                     HorizontalDivider(color = activeAccent.copy(alpha = 0.2f))
 
-                    if (isComparing && passage == null) {
+                    val isLoadingThisOnDemand = loadingOnDemandBookId == displayedBook.id
+                    val isDownloadingThis = downloadingBookId == displayedBook.id
+
+                    if (isDownloadingThis) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "جاري تحميل «${displayedBook.shortTitle}» كاملاً للاستخدام أوفلاين (${(bookDownloadProgress * 100).toInt()}%)...",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = activeAccent
+                            )
+                            LinearProgressIndicator(
+                                progress = { bookDownloadProgress },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    } else if ((isComparing && isDisplayedOffline && passage == null) || isLoadingThisOnDemand) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                            Text("جاري قراءة النص الموثّق من الكتاب...", style = MaterialTheme.typography.bodySmall)
+                            Text("جاري قراءة النص الموثّق من «${displayedBook.shortTitle}»...", style = MaterialTheme.typography.bodySmall)
                         }
                     } else if (passage != null) {
                         Text(
@@ -333,9 +426,45 @@ fun AyahMultiBookComparisonContent(
                             ),
                             color = MaterialTheme.colorScheme.onSurface
                         )
+                        if (!isDisplayedOffline && onDownloadBookOffline != null) {
+                            OutlinedButton(
+                                onClick = { onDownloadBookOffline(displayedBook.id) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Rounded.DownloadForOffline, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("تحميل «${displayedBook.shortTitle}» كاملاً للعمل أوفلاين")
+                            }
+                        }
+                    } else if (!isDisplayedOffline) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = "«${displayedBook.title}» من الموسوعات التفسيرية الإضافية المذكورة في درس د. أحمد عبد المنعم. يمكنك جلب تفسير هذه السورة فوراً أو تحميل الموسوعة كاملة للعمل أوفلاين:",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                if (onLoadBookOnDemand != null) {
+                                    Button(
+                                        onClick = { onLoadBookOnDemand(displayedBook.id) },
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text("عرض هذه الآية الآن", style = MaterialTheme.typography.labelMedium)
+                                    }
+                                }
+                                if (onDownloadBookOffline != null) {
+                                    OutlinedButton(
+                                        onClick = { onDownloadBookOffline(displayedBook.id) },
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text("تحميل أوفلاين", style = MaterialTheme.typography.labelMedium)
+                                    }
+                                }
+                            }
+                        }
                     } else {
                         Text(
-                            text = "هذا الموضع غير مشمول في النسخة المنشورة من «${activeBook.shortTitle}» (مثال: بعض السور لم يشملها تفسير الشعراوي أو الآية لا تحتوي لفظاً غريباً). اختر كتاباً آخر من الشريط أعلاه مثل «تدبر وعمل» أو «السعدي» أو «ابن عاشور».",
+                            text = "هذا الموضع غير مشمول في النسخة المنشورة من «${displayedBook.shortTitle}» (مثال: بعض الآيات ليس لها سبب نزول خاص أو قراءة خلافية أو لفظ غريب). انتقل إلى كتاب آخر في هذه المرحلة أو المراحل الأخرى أعلاه.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -344,10 +473,39 @@ fun AyahMultiBookComparisonContent(
             }
         }
 
+        // Muayashah & Takhalluq reflection prompt
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = TadabburColors.GoldPrimary.copy(alpha = 0.12f),
+            border = BorderStroke(0.8.dp, TadabburColors.GoldDark.copy(alpha = 0.35f))
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "معادلة المعايشة والتخلّق",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = TadabburColors.GoldDark
+                    )
+                    Text(
+                        text = "بعد فهم المفردة والأثر والبلاغة: ما واقع نزولها؟ وما همّك واحتياجك فيها اليوم؟",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                TextButton(onClick = onAddJournal) {
+                    Text("دوّن الآن")
+                }
+            }
+        }
+
         // User's Personal Journal notes on this Ayah
         if (ayahNotes.isNotEmpty()) {
             Text(
-                text = "وقفاتك المسجلة على هذه الآية:",
+                text = "وقفات المعايشة المسجلة على هذه الآية:",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -356,9 +514,12 @@ fun AyahMultiBookComparisonContent(
                     shape = RoundedCornerShape(14.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                 ) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(note.title, style = MaterialTheme.typography.titleSmall)
                         Text(note.content, style = MaterialTheme.typography.bodySmall)
+                        if (note.realityAndConcern.isNotBlank()) {
+                            Text("واقع التلقي والهمّ: ${note.realityAndConcern}", style = MaterialTheme.typography.labelSmall, color = TadabburColors.GoldDark)
+                        }
                     }
                 }
             }
@@ -400,8 +561,11 @@ fun SourcesVerificationSheet(
                 )
             }
 
+            val bundledCount = manifest.books.count { it.bundledOffline }
+            val expandableCount = manifest.books.size - bundledCount
+
             Text(
-                text = "جميع النصوص القرآنية والكتب الثمانية المدمجة في هذا التطبيق منقولة حرفياً من طبعات ومستودعات مفتوحة موثّقة بدون أي تعديل أو تلخيص آلي. يمكنك فحص البصمة الرقمية SHA-256 لكل ملف على جهازك الآن ومطابقة أي سطر مع الكتاب المطبوع.",
+                text = "جميع النصوص القرآنية والكتب المدمجة (${ArabicNormalizer.toArabicDigits(bundledCount)} كتاباً أوفلاين) بالإضافة إلى ${ArabicNormalizer.toArabicDigits(expandableCount)} موسوعة قابلة للتحميل، منقولة حرفياً من مستودعات مفتوحة موثّقة بدون أي تلخيص آلي. يمكنك فحص البصمة الرقمية SHA-256 لكل ملف مدمج على جهازك الآن.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -418,7 +582,7 @@ fun SourcesVerificationSheet(
                 } else {
                     Icon(Icons.Rounded.Verified, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("فحص سلامة المصحف وجميع الكتب الثمانية الآن")
+                    Text("فحص سلامة المصحف وجميع الكتب المدمجة (${ArabicNormalizer.toArabicDigits(bundledCount)} كتاباً)")
                 }
             }
 
@@ -460,11 +624,11 @@ fun SourcesVerificationSheet(
                 }
             }
 
-            // All 8 Books
+            // All 26 Books (Bundled + Expandable)
             manifest.books.forEach { book ->
                 val ok = verifiedChecksums[book.id]
                 val accent = TadabburColors.parseHex(book.accentHex)
-                val sizeMb = String.format("%.2f MB", book.compressedBytes / (1024.0 * 1024.0))
+                val sizeMb = if (book.compressedBytes > 0) String.format("%.2f MB", book.compressedBytes / (1024.0 * 1024.0)) else "تحميل عند الطلب"
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.surface,
@@ -487,11 +651,17 @@ fun SourcesVerificationSheet(
                             )
                             if (ok == true) {
                                 Icon(Icons.Rounded.CheckCircle, contentDescription = "مطابق", tint = TadabburColors.AhmedGreen, modifier = Modifier.size(18.dp))
+                            } else if (!book.bundledOffline) {
+                                Icon(Icons.Rounded.CloudDownload, contentDescription = "قابل للتحميل", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
                         }
-                        Text(book.author, style = MaterialTheme.typography.bodySmall)
+                        Text("${book.author} • ${book.stageEnum.shortTabAr}", style = MaterialTheme.typography.bodySmall)
                         Text(
-                            text = "التغطية: ${ArabicNormalizer.toArabicDigits(book.coveredSurahs)} سورة • ${ArabicNormalizer.toArabicDigits(book.coveredAyahs)} آية • ${ArabicNormalizer.toArabicDigits(book.passageCount)} مقطع • $sizeMb",
+                            text = if (book.bundledOffline) {
+                                "مدمج أوفلاين • ${ArabicNormalizer.toArabicDigits(book.coveredSurahs)} سورة • ${ArabicNormalizer.toArabicDigits(book.coveredAyahs)} آية • $sizeMb"
+                            } else {
+                                "موسوعة قابلة للتحميل أوفلاين من المستودع الموثّق (${book.sourceSlug})"
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -501,7 +671,7 @@ fun SourcesVerificationSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "SHA-256: ${book.sha256.take(18)}...",
+                                text = if (book.sha256.isNotBlank()) "SHA-256: ${book.sha256.take(18)}..." else "تحقق تلقائي عند التحميل",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -534,36 +704,56 @@ fun SurahOrnamentalBanner(
     compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val gradient = Brush.horizontalGradient(
-        colors = listOf(
-            TadabburColors.EmeraldDark,
-            TadabburColors.EmeraldPrimary,
-            TadabburColors.EmeraldDark
-        )
-    )
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(if (compact) 14.dp else 20.dp))
-                .background(gradient)
-                .border(1.3.dp, TadabburColors.GoldPrimary.copy(alpha = 0.7f), RoundedCornerShape(if (compact) 14.dp else 20.dp))
-                .padding(vertical = if (compact) 8.dp else 14.dp, horizontal = 14.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (compact) {
+            // Traditional calm Madinah Mushaf golden cartouche (no loud dark green bar!)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(TadabburColors.GoldPrimary.copy(alpha = 0.14f))
+                    .border(1.dp, TadabburColors.GoldDark.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                    .padding(vertical = 6.dp, horizontal = 14.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
-                    text = surah.name,
+                    text = "✦  ${surah.name}  ✦",
                     fontFamily = EditorialFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = if (compact) 20.sp else 26.sp,
-                    color = Color(0xFFFAF3E0),
+                    fontSize = 19.sp,
+                    color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center
                 )
-                if (!compact) {
+            }
+        } else {
+            val gradient = Brush.horizontalGradient(
+                colors = listOf(
+                    TadabburColors.EmeraldDark,
+                    TadabburColors.EmeraldPrimary,
+                    TadabburColors.EmeraldDark
+                )
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(gradient)
+                    .border(1.3.dp, TadabburColors.GoldPrimary.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
+                    .padding(vertical = 14.dp, horizontal = 14.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = surah.name,
+                        fontFamily = EditorialFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 26.sp,
+                        color = Color(0xFFFAF3E0),
+                        textAlign = TextAlign.Center
+                    )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "${surah.revelationArabic}  •  ${ArabicNormalizer.toArabicDigits(surah.ayahCount)} آية  •  الجزء ${ArabicNormalizer.toArabicDigits(surah.startJuz)}  •  ص ${ArabicNormalizer.toArabicDigits(surah.startPage)}",

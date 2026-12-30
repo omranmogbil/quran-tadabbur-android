@@ -22,15 +22,22 @@ data class TadabburBookMeta(
     val schoolTag: String,
     val description: String,
     val accentHex: String,
-    val assetPath: String,
+    val assetPath: String = "",
     val sourceRepoUrl: String,
     val sourceSlug: String,
-    val coveredSurahs: Int,
-    val coveredAyahs: Int,
-    val passageCount: Int,
-    val compressedBytes: Long,
-    val sha256: String
-)
+    val coveredSurahs: Int = 114,
+    val coveredAyahs: Int = 6236,
+    val passageCount: Int = 0,
+    val compressedBytes: Long = 0L,
+    val sha256: String = "",
+    val methodologyStage: String = "IJMALI",
+    val bundledOffline: Boolean = true,
+    val methodologyRole: String = "",
+    val cautionNote: String = ""
+) {
+    val stageEnum: MethodologyStage
+        get() = MethodologyStage.fromKey(methodologyStage)
+}
 
 @Serializable
 data class SourcesManifest(
@@ -122,6 +129,7 @@ data class JournalEntry(
     val sourceBookId: String = "tadabbur_wa_amal",
     val title: String,
     val content: String,
+    val realityAndConcern: String = "",
     val actionPlan: String = "",
     val createdAtMillis: Long,
     val updatedAtMillis: Long
@@ -183,7 +191,9 @@ data class AppSettings(
     val readingTheme: ReadingTheme = ReadingTheme.PARCHMENT,
     val selectedReciterId: String = "ar.alafasy",
     val completedLectureIds: Set<String> = emptySet(),
-    val attachedLectureAudio: Map<String, String> = emptyMap()
+    val attachedLectureAudio: Map<String, String> = emptyMap(),
+    val activeMuayashahSurahNumber: Int = 19,
+    val surahProgressMap: Map<String, SurahStudyProgress> = emptyMap()
 )
 
 data class Reciter(
