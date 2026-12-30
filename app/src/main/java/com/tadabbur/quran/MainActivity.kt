@@ -1,5 +1,6 @@
 package com.tadabbur.quran
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -13,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -72,8 +74,11 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
             }
         }
 
+        val configuration = LocalConfiguration.current
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val useNavigationRail = maxWidth > maxHeight && maxWidth >= 700.dp && readerDest == null
+            val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE ||
+                configuration.screenWidthDp > configuration.screenHeightDp
+            val useNavigationRail = isLandscape && maxWidth >= 600.dp && readerDest == null
 
             Scaffold(
                 snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -190,7 +195,9 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                     },
                                     onSetTheme = { viewModel.setReadingTheme(it) },
                                     onAdjustFont = { viewModel.adjustFontSize(it) },
-                                    onSetFontSize = { viewModel.setFontSize(it) }
+                                    onSetFontSize = { viewModel.setFontSize(it) },
+                                    onAdjustTadabburFont = { viewModel.adjustTadabburFontSize(it) },
+                                    onSetTadabburFontSize = { viewModel.setTadabburFontSize(it) }
                                 )
                             }
 
@@ -235,7 +242,9 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                     },
                                     onSetTheme = { viewModel.setReadingTheme(it) },
                                     onAdjustFont = { viewModel.adjustFontSize(it) },
-                                    onSetFontSize = { viewModel.setFontSize(it) }
+                                    onSetFontSize = { viewModel.setFontSize(it) },
+                                    onAdjustTadabburFont = { viewModel.adjustTadabburFontSize(it) },
+                                    onSetTadabburFontSize = { viewModel.setTadabburFontSize(it) }
                                 )
                             }
 

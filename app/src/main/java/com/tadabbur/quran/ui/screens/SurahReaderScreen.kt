@@ -1,5 +1,6 @@
 package com.tadabbur.quran.ui.screens
 
+import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -77,7 +79,9 @@ fun SurahReaderScreen(
     onSaveJournal: (surah: Int, ayah: Int, title: String, body: String, action: String, bookId: String) -> Unit,
     onSetTheme: (ReadingTheme) -> Unit,
     onAdjustFont: (Float) -> Unit,
-    onSetFontSize: (Float) -> Unit
+    onSetFontSize: (Float) -> Unit,
+    onAdjustTadabburFont: (Float) -> Unit,
+    onSetTadabburFontSize: (Float) -> Unit
 ) {
     val surah = content.quran.surahs.getOrNull(surahNumber - 1) ?: return
     val relatedLectures = remember(surahNumber, uiState.allLectures) {
@@ -85,6 +89,7 @@ fun SurahReaderScreen(
     }
     val palette = uiState.settings.readingTheme.toPalette()
     val listState = rememberLazyListState()
+    val configuration = LocalConfiguration.current
     val activeBook = uiState.activeBookMeta
     val activeBookAccent = activeBook?.let { TadabburColors.parseHex(it.accentHex) } ?: TadabburColors.EmeraldPrimary
 
@@ -93,7 +98,11 @@ fun SurahReaderScreen(
     var liveFontSizeSp by remember(uiState.settings.quranFontSizeSp) {
         mutableFloatStateOf(uiState.settings.quranFontSizeSp)
     }
-    var isPinching by remember { mutableStateOf(false) }
+    var isPinchingQuran by remember { mutableStateOf(false) }
+    var liveTadabburFontSp by remember(uiState.settings.tadabburFontSizeSp) {
+        mutableFloatStateOf(uiState.settings.tadabburFontSizeSp)
+    }
+    var isPinchingTadabbur by remember { mutableStateOf(false) }
 
     val cacheKey = "${uiState.settings.selectedReciterId}_${surah.number}"
     val isSurahCached = audioState.downloadedSurahKeys.contains(cacheKey)
@@ -121,7 +130,9 @@ fun SurahReaderScreen(
             .fillMaxSize()
             .background(palette.background)
     ) {
-        val isWideScreen = maxWidth > maxHeight && maxWidth >= 680.dp
+        val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE ||
+            configuration.screenWidthDp > configuration.screenHeightDp
+        val isWideScreen = isLandscape && maxWidth >= 540.dp && configuration.screenHeightDp >= 380
 
         Column(modifier = Modifier.fillMaxSize()) {
             // Top Reader Bar
@@ -218,20 +229,11 @@ fun SurahReaderScreen(
                 }
             }
 
-            // Main Body (Responsive Two-Pane on Landscape Tablets/Foldables + Two-Finger Pinch Zoom!)
+            // Main Body (Responsive Two-Pane on Landscape Tablets/Foldables)
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .pinchToZoomFont(
-                        currentFontSizeSp = liveFontSizeSp,
-                        onPreviewFontSize = { liveFontSizeSp = it },
-                        onCommitFontSize = {
-                            liveFontSizeSp = it
-                            onSetFontSize(it)
-                        },
-                        onPinchActiveChanged = { isPinching = it }
-                    )
             ) {
                 LazyColumn(
                     state = listState,
@@ -308,10 +310,23 @@ fun SurahReaderScreen(
                                 activeBookAccent = activeBookAccent,
                                 palette = palette,
                                 fontSizeSp = liveFontSizeSp,
+                                tadabburFontSizeSp = liveTadabburFontSp,
                                 stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
                                 stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
                                 playingSurah = audioState.currentSurahNumber,
                                 playingAyah = audioState.currentAyahNumber,
+                                onPreviewQuranFont = { liveFontSizeSp = it },
+                                onCommitQuranFont = {
+                                    liveFontSizeSp = it
+                                    onSetFontSize(it)
+                                },
+                                onQuranPinchActive = { isPinchingQuran = it },
+                                onPreviewTadabburFont = { liveTadabburFontSp = it },
+                                onCommitTadabburFont = {
+                                    liveTadabburFontSp = it
+                                    onSetTadabburFontSize(it)
+                                },
+                                onTadabburPinchActive = { isPinchingTadabbur = it },
                                 onTapAyah = { ayahNum -> onInspectAyah(surah.number, ayahNum) },
                                 onPlayPassage = { onPlayAyah(surah.number, block.startAyah) },
                                 onMarkStopEnd = { onMarkStoppedAyah(surah.number, block.endAyah) }
@@ -418,17 +433,44 @@ fun SurahReaderScreen(
                                         fontFamily = QuranFontFamily,
                                         fontSize = liveFontSizeSp.sp,
                                         lineHeight = (liveFontSizeSp * 1.9f).sp,
-                                        color = palette.ink
+                                        color = palette.ink,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .pinchToZoomFont(
+                                                currentFontSizeSp = liveFontSizeSp,
+                                                minSp = 16f,
+                                                maxSp = 44f,
+                                                onPreviewFontSize = { liveFontSizeSp = it },
+                                                onCommitFontSize = {
+                                                    liveFontSizeSp = it
+                                                    onSetFontSize(it)
+                                                },
+                                                onPinchActiveChanged = { isPinchingQuran = it }
+                                            )
                                     )
 
                                     if (passage != null) {
                                         Surface(
                                             shape = RoundedCornerShape(12.dp),
-                                            color = TadabburColors.softTint(activeBookAccent, palette.isDark)
+                                            color = TadabburColors.softTint(activeBookAccent, palette.isDark),
+                                            modifier = Modifier.pinchToZoomFont(
+                                                currentFontSizeSp = liveTadabburFontSp,
+                                                minSp = 12f,
+                                                maxSp = 32f,
+                                                onPreviewFontSize = { liveTadabburFontSp = it },
+                                                onCommitFontSize = {
+                                                    liveTadabburFontSp = it
+                                                    onSetTadabburFontSize(it)
+                                                },
+                                                onPinchActiveChanged = { isPinchingTadabbur = it }
+                                            )
                                         ) {
                                             Text(
                                                 text = passage.text.take(420) + if (passage.text.length > 420) "… (اضغط للقراءة الكاملة ومقارنة الكتب الثمانية)" else "",
-                                                style = MaterialTheme.typography.bodyMedium,
+                                                style = MaterialTheme.typography.bodyMedium.copy(
+                                                    fontSize = liveTadabburFontSp.sp,
+                                                    lineHeight = (liveTadabburFontSp * 1.75f).sp
+                                                ),
                                                 color = palette.ink,
                                                 modifier = Modifier.fillMaxWidth().padding(12.dp)
                                             )
@@ -508,6 +550,13 @@ fun SurahReaderScreen(
                                         it.surahNumber == refSurah.number && it.ayahNumber == refAyah.numberInSurah
                                     },
                                     isDark = palette.isDark,
+                                    tadabburFontSizeSp = liveTadabburFontSp,
+                                    onPreviewTadabburFont = { liveTadabburFontSp = it },
+                                    onCommitTadabburFont = {
+                                        liveTadabburFontSp = it
+                                        onSetTadabburFontSize(it)
+                                    },
+                                    onTadabburPinchActive = { isPinchingTadabbur = it },
                                     onSelectBook = onSelectBook,
                                     onMarkStoppedHere = { onMarkStoppedAyah(refSurah.number, refAyah.numberInSurah) },
                                     onPlayAyah = { onPlayAyah(refSurah.number, refAyah.numberInSurah) },
@@ -522,52 +571,71 @@ fun SurahReaderScreen(
         }
 
         FontZoomIndicatorPill(
-            visible = isPinching,
-            fontSizeSp = liveFontSizeSp,
+            visible = isPinchingQuran || isPinchingTadabbur,
+            fontSizeSp = if (isPinchingTadabbur) liveTadabburFontSp else liveFontSizeSp,
+            label = if (isPinchingTadabbur) "خط التدبر" else "خط المصحف",
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 112.dp)
         )
 
-        // Phone Bottom Sheet for Ayah Multi-Book Comparison
+        // Phone / Portrait Bottom Sheet for Ayah Multi-Book Comparison
         val inspectedRef = uiState.comparedAyahRef
         if (!isWideScreen && inspectedRef != null) {
             val s = content.quran.surahs.getOrNull(inspectedRef.surah - 1)
             val a = s?.ayahs?.getOrNull(inspectedRef.ayah - 1)
             if (s != null && a != null) {
                 ModalBottomSheet(onDismissRequest = onClearInspectAyah) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 18.dp, vertical = 8.dp)
-                    ) {
-                        AyahMultiBookComparisonContent(
-                            surah = s,
-                            ayah = a,
-                            books = content.manifest.books,
-                            selectedBookId = uiState.settings.selectedBookId,
-                            comparedBooksMap = uiState.comparedBooksMap,
-                            isComparing = uiState.isComparingBooks,
-                            isStoppedHere = uiState.settings.stoppedAyah?.surahNumber == s.number &&
-                                uiState.settings.stoppedAyah?.ayahNumber == a.numberInSurah,
-                            isBookmarked = uiState.bookmarks.any {
-                                it.surahNumber == s.number && it.ayahNumber == a.numberInSurah
-                            },
-                            ayahNotes = uiState.journal.filter {
-                                it.surahNumber == s.number && it.ayahNumber == a.numberInSurah
-                            },
-                            isDark = palette.isDark,
-                            onSelectBook = onSelectBook,
-                            onMarkStoppedHere = { onMarkStoppedAyah(s.number, a.numberInSurah) },
-                            onPlayAyah = { onPlayAyah(s.number, a.numberInSurah) },
-                            onToggleBookmark = { onToggleBookmark(s.number, a.numberInSurah) },
-                            onAddJournal = {
-                                onClearInspectAyah()
-                                journalTargetAyah = a
-                            }
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 18.dp, vertical = 8.dp)
+                        ) {
+                            AyahMultiBookComparisonContent(
+                                surah = s,
+                                ayah = a,
+                                books = content.manifest.books,
+                                selectedBookId = uiState.settings.selectedBookId,
+                                comparedBooksMap = uiState.comparedBooksMap,
+                                isComparing = uiState.isComparingBooks,
+                                isStoppedHere = uiState.settings.stoppedAyah?.surahNumber == s.number &&
+                                    uiState.settings.stoppedAyah?.ayahNumber == a.numberInSurah,
+                                isBookmarked = uiState.bookmarks.any {
+                                    it.surahNumber == s.number && it.ayahNumber == a.numberInSurah
+                                },
+                                ayahNotes = uiState.journal.filter {
+                                    it.surahNumber == s.number && it.ayahNumber == a.numberInSurah
+                                },
+                                isDark = palette.isDark,
+                                tadabburFontSizeSp = liveTadabburFontSp,
+                                onPreviewTadabburFont = { liveTadabburFontSp = it },
+                                onCommitTadabburFont = {
+                                    liveTadabburFontSp = it
+                                    onSetTadabburFontSize(it)
+                                },
+                                onTadabburPinchActive = { isPinchingTadabbur = it },
+                                onSelectBook = onSelectBook,
+                                onMarkStoppedHere = { onMarkStoppedAyah(s.number, a.numberInSurah) },
+                                onPlayAyah = { onPlayAyah(s.number, a.numberInSurah) },
+                                onToggleBookmark = { onToggleBookmark(s.number, a.numberInSurah) },
+                                onAddJournal = {
+                                    onClearInspectAyah()
+                                    journalTargetAyah = a
+                                }
+                            )
+                            Spacer(Modifier.height(24.dp))
+                        }
+
+                        FontZoomIndicatorPill(
+                            visible = isPinchingTadabbur,
+                            fontSizeSp = liveTadabburFontSp,
+                            label = "خط التدبر",
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 8.dp)
                         )
-                        Spacer(Modifier.height(24.dp))
                     }
                 }
             }
@@ -601,15 +669,33 @@ fun SurahReaderScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "حجم الخط العثماني (${ArabicNormalizer.toArabicDigits(uiState.settings.quranFontSizeSp.toInt())})",
+                            text = "حجم خط المصحف (${ArabicNormalizer.toArabicDigits(uiState.settings.quranFontSizeSp.toInt())})",
                             style = MaterialTheme.typography.labelLarge
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilledTonalIconButton(onClick = { onAdjustFont(-2f) }) {
-                                Icon(Icons.Rounded.Remove, contentDescription = "تصغير")
+                                Icon(Icons.Rounded.Remove, contentDescription = "تصغير خط المصحف")
                             }
                             FilledTonalIconButton(onClick = { onAdjustFont(2f) }) {
-                                Icon(Icons.Rounded.Add, contentDescription = "تكبير")
+                                Icon(Icons.Rounded.Add, contentDescription = "تكبير خط المصحف")
+                            }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "حجم خط التدبر (${ArabicNormalizer.toArabicDigits(uiState.settings.tadabburFontSizeSp.toInt())})",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalIconButton(onClick = { onAdjustTadabburFont(-2f) }) {
+                                Icon(Icons.Rounded.Remove, contentDescription = "تصغير خط التدبر")
+                            }
+                            FilledTonalIconButton(onClick = { onAdjustTadabburFont(2f) }) {
+                                Icon(Icons.Rounded.Add, contentDescription = "تكبير خط التدبر")
                             }
                         }
                     }
@@ -675,10 +761,17 @@ private fun PassageTadabburBlockCard(
     activeBookAccent: Color,
     palette: com.tadabbur.quran.ui.theme.ReaderPalette,
     fontSizeSp: Float,
+    tadabburFontSizeSp: Float,
     stoppedSurah: Int?,
     stoppedAyah: Int?,
     playingSurah: Int?,
     playingAyah: Int?,
+    onPreviewQuranFont: (Float) -> Unit,
+    onCommitQuranFont: (Float) -> Unit,
+    onQuranPinchActive: (Boolean) -> Unit,
+    onPreviewTadabburFont: (Float) -> Unit,
+    onCommitTadabburFont: (Float) -> Unit,
+    onTadabburPinchActive: (Boolean) -> Unit,
     onTapAyah: (Int) -> Unit,
     onPlayPassage: () -> Unit,
     onMarkStopEnd: () -> Unit
@@ -753,7 +846,7 @@ private fun PassageTadabburBlockCard(
                 }
             }
 
-            // Clickable Uthmani Passage Text (tap any individual Ayah!)
+            // Clickable Uthmani Passage Text (2-finger pinch here zooms ONLY Quran font!)
             val annotated = remember(block, stoppedSurah, stoppedAyah, playingSurah, playingAyah, palette) {
                 buildAnnotatedString {
                     block.ayahs.forEach { ayah ->
@@ -786,7 +879,16 @@ private fun PassageTadabburBlockCard(
                     textAlign = TextAlign.Justify,
                     color = palette.ink
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pinchToZoomFont(
+                        currentFontSizeSp = fontSizeSp,
+                        minSp = 16f,
+                        maxSp = 44f,
+                        onPreviewFontSize = onPreviewQuranFont,
+                        onCommitFontSize = onCommitQuranFont,
+                        onPinchActiveChanged = onQuranPinchActive
+                    ),
                 onClick = { offset ->
                     annotated.getStringAnnotations("AYAH", offset, offset)
                         .firstOrNull()?.item?.toIntOrNull()?.let { ayahNum ->
@@ -795,8 +897,16 @@ private fun PassageTadabburBlockCard(
                 }
             )
 
-            // Authentic Verbatim Tadabbur Narrative Box
+            // Authentic Verbatim Tadabbur Narrative Box (2-finger pinch here zooms ONLY Tadabbur font!)
             Surface(
+                modifier = Modifier.pinchToZoomFont(
+                    currentFontSizeSp = tadabburFontSizeSp,
+                    minSp = 12f,
+                    maxSp = 32f,
+                    onPreviewFontSize = onPreviewTadabburFont,
+                    onCommitFontSize = onCommitTadabburFont,
+                    onPinchActiveChanged = onTadabburPinchActive
+                ),
                 shape = RoundedCornerShape(16.dp),
                 color = TadabburColors.softTint(activeBookAccent, palette.isDark),
                 border = BorderStroke(1.dp, activeBookAccent.copy(alpha = 0.35f))
@@ -840,7 +950,10 @@ private fun PassageTadabburBlockCard(
                         }
                         Text(
                             text = displayText,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontSize = tadabburFontSizeSp.sp,
+                                lineHeight = (tadabburFontSizeSp * 1.75f).sp
+                            ),
                             color = palette.ink
                         )
                         if (isLongCommentary) {

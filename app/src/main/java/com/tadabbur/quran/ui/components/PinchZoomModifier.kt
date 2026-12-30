@@ -93,6 +93,7 @@ fun Modifier.pinchToZoomFont(
 fun FontZoomIndicatorPill(
     visible: Boolean,
     fontSizeSp: Float,
+    label: String = "حجم الخط",
     modifier: Modifier = Modifier
 ) {
     AnimatedVisibility(
@@ -119,7 +120,7 @@ fun FontZoomIndicatorPill(
                     modifier = Modifier.size(18.dp)
                 )
                 Text(
-                    text = "حجم الخط: ${ArabicNormalizer.toArabicDigits(fontSizeSp.toInt())}",
+                    text = "$label: ${ArabicNormalizer.toArabicDigits(fontSizeSp.toInt())}",
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     color = Color.White
                 )

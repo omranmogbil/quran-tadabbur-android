@@ -177,6 +177,7 @@ data class AppSettings(
     val readerMode: ReaderMode = ReaderMode.PASSAGE_TADABBUR,
     val tabletPageMode: TabletPageMode = TabletPageMode.DUAL_MUSHAF_PAGES,
     val quranFontSizeSp: Float = 25f,
+    val tadabburFontSizeSp: Float = 16f,
     val readingTheme: ReadingTheme = ReadingTheme.PARCHMENT,
     val selectedReciterId: String = "ar.alafasy",
     val completedLectureIds: Set<String> = emptySet(),

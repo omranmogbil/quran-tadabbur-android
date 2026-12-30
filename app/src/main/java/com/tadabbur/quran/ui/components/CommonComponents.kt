@@ -90,6 +90,10 @@ fun AyahMultiBookComparisonContent(
     isBookmarked: Boolean,
     ayahNotes: List<JournalEntry>,
     isDark: Boolean,
+    tadabburFontSizeSp: Float = 16f,
+    onPreviewTadabburFont: ((Float) -> Unit)? = null,
+    onCommitTadabburFont: ((Float) -> Unit)? = null,
+    onTadabburPinchActive: ((Boolean) -> Unit)? = null,
     onSelectBook: (String) -> Unit,
     onMarkStoppedHere: () -> Unit,
     onPlayAyah: () -> Unit,
@@ -254,9 +258,22 @@ fun AyahMultiBookComparisonContent(
             }
         }
 
-        // Verbatim Book Content Box
+        // Verbatim Book Content Box (supports independent 2-finger pinch-to-zoom for Tadabbur text!)
         if (activeBook != null) {
+            val pinchMod = if (onPreviewTadabburFont != null && onCommitTadabburFont != null) {
+                Modifier.pinchToZoomFont(
+                    currentFontSizeSp = tadabburFontSizeSp,
+                    minSp = 12f,
+                    maxSp = 32f,
+                    onPreviewFontSize = onPreviewTadabburFont,
+                    onCommitFontSize = onCommitTadabburFont,
+                    onPinchActiveChanged = { onTadabburPinchActive?.invoke(it) }
+                )
+            } else {
+                Modifier
+            }
             Surface(
+                modifier = pinchMod,
                 shape = RoundedCornerShape(16.dp),
                 color = TadabburColors.softTint(activeAccent, isDark),
                 border = BorderStroke(1.dp, activeAccent.copy(alpha = 0.4f))
@@ -310,7 +327,10 @@ fun AyahMultiBookComparisonContent(
                     } else if (passage != null) {
                         Text(
                             text = passage.text,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontSize = tadabburFontSizeSp.sp,
+                                lineHeight = (tadabburFontSizeSp * 1.75f).sp
+                            ),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     } else {

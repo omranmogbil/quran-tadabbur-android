@@ -405,6 +405,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun adjustTadabburFontSize(delta: Float) {
+        setTadabburFontSize(_uiState.value.settings.tadabburFontSizeSp + delta)
+    }
+
+    fun setTadabburFontSize(sizeSp: Float) {
+        val next = sizeSp.coerceIn(12f, 32f)
+        if (kotlin.math.abs(next - _uiState.value.settings.tadabburFontSizeSp) >= 0.25f) {
+            persistSettings(_uiState.value.settings.copy(tadabburFontSizeSp = next))
+        }
+    }
+
     fun selectReciter(reciterId: String) {
         audioManager.setReciter(reciterId)
         persistSettings(_uiState.value.settings.copy(selectedReciterId = reciterId))

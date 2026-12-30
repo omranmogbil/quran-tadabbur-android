@@ -1,5 +1,6 @@
 package com.tadabbur.quran.ui.screens
 
+import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -72,11 +74,14 @@ fun MushafPageScreen(
     onSaveJournal: (surah: Int, ayah: Int, title: String, body: String, action: String, bookId: String) -> Unit,
     onSetTheme: (ReadingTheme) -> Unit,
     onAdjustFont: (Float) -> Unit,
-    onSetFontSize: (Float) -> Unit
+    onSetFontSize: (Float) -> Unit,
+    onAdjustTadabburFont: (Float) -> Unit,
+    onSetTadabburFontSize: (Float) -> Unit
 ) {
     val palette = uiState.settings.readingTheme.toPalette()
     val scope = rememberCoroutineScope()
     val totalPages = content.pages.size.coerceAtLeast(1)
+    val configuration = LocalConfiguration.current
 
     var showJumpDialog by remember { mutableStateOf(false) }
     var showDisplaySheet by remember { mutableStateOf(false) }
@@ -84,19 +89,23 @@ fun MushafPageScreen(
     var liveFontSizeSp by remember(uiState.settings.quranFontSizeSp) {
         mutableFloatStateOf(uiState.settings.quranFontSizeSp)
     }
-    var isPinching by remember { mutableStateOf(false) }
+    var isPinchingQuran by remember { mutableStateOf(false) }
+    var liveTadabburFontSp by remember(uiState.settings.tadabburFontSizeSp) {
+        mutableFloatStateOf(uiState.settings.tadabburFontSizeSp)
+    }
+    var isPinchingTadabbur by remember { mutableStateOf(false) }
 
-    // On Tablets & Unfolded Foldables in LANDSCAPE (maxWidth > maxHeight && maxWidth >= 640dp),
-    // we support TWO flagship layouts (Portrait ALWAYS renders a single full Mushaf page!):
-    // 1. DUAL_MUSHAF_PAGES: Authentic open two-page Mushaf spread (302 spreads, right=odd, left=even!)
-    // 2. PAGE_AND_TADABBUR: Right pane = Mushaf Page, Left pane = Live 8-Book Authentic Tadabbur!
+    // On Tablets & Unfolded Foldables in LANDSCAPE (width > height, e.g. open book posture),
+    // show Dual 2-Page Spread (or Page + Tadabbur Split).
+    // In PORTRAIT (height >= width), ALWAYS render a single full Mushaf page!
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.background)
     ) {
-        val isLandscape = maxWidth > maxHeight
-        val isWideScreen = isLandscape && maxWidth >= 640.dp
+        val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE ||
+            configuration.screenWidthDp > configuration.screenHeightDp
+        val isWideScreen = isLandscape && maxWidth >= 500.dp && configuration.screenHeightDp >= 380
         val effectiveTabletMode = uiState.settings.tabletPageMode
         val isDualSpread = isWideScreen && effectiveTabletMode == TabletPageMode.DUAL_MUSHAF_PAGES
         val isSplitTadabbur = isWideScreen && effectiveTabletMode == TabletPageMode.PAGE_AND_TADABBUR
@@ -249,27 +258,30 @@ fun MushafPageScreen(
                 }
             }
 
-            // Main Adaptive Body with Two-Finger Pinch-to-Zoom Font Scaling
+            // Main Adaptive Body with Independent Mushaf vs Tadabbur Pinch-to-Zoom!
+            val quranPinchMod = Modifier.pinchToZoomFont(
+                currentFontSizeSp = liveFontSizeSp,
+                minSp = 16f,
+                maxSp = 44f,
+                onPreviewFontSize = { liveFontSizeSp = it },
+                onCommitFontSize = {
+                    liveFontSizeSp = it
+                    onSetFontSize(it)
+                },
+                onPinchActiveChanged = { isPinchingQuran = it }
+            )
+
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .pinchToZoomFont(
-                        currentFontSizeSp = liveFontSizeSp,
-                        onPreviewFontSize = { liveFontSizeSp = it },
-                        onCommitFontSize = {
-                            liveFontSizeSp = it
-                            onSetFontSize(it)
-                        },
-                        onPinchActiveChanged = { isPinching = it }
-                    )
             ) {
                 when {
                     isDualSpread -> {
                         // Authentic Open 2-Page Spread for Tablets & Unfolded Foldables (Landscape only!)
                         HorizontalPager(
                             state = spreadPagerState,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize().then(quranPinchMod)
                         ) { spreadIdx ->
                             val rightPageNum = spreadIdx * 2 + 1
                             val leftPageNum = spreadIdx * 2 + 2
@@ -349,7 +361,7 @@ fun MushafPageScreen(
                         ) {
                             HorizontalPager(
                                 state = singlePagerState,
-                                modifier = Modifier.weight(0.54f).fillMaxHeight()
+                                modifier = Modifier.weight(0.54f).fillMaxHeight().then(quranPinchMod)
                             ) { idx ->
                                 val pageInfo = content.pageByNumber(idx + 1)
                                 if (pageInfo != null) {
@@ -369,7 +381,7 @@ fun MushafPageScreen(
                                 }
                             }
 
-                            // Live Side Tadabbur Pane
+                            // Live Side Tadabbur Pane (independent Tadabbur pinch zoom!)
                             Surface(
                                 modifier = Modifier.weight(0.46f).fillMaxHeight(),
                                 shape = RoundedCornerShape(20.dp),
@@ -402,6 +414,13 @@ fun MushafPageScreen(
                                                 it.surahNumber == refSurah.number && it.ayahNumber == refAyah.numberInSurah
                                             },
                                             isDark = palette.isDark,
+                                            tadabburFontSizeSp = liveTadabburFontSp,
+                                            onPreviewTadabburFont = { liveTadabburFontSp = it },
+                                            onCommitTadabburFont = {
+                                                liveTadabburFontSp = it
+                                                onSetTadabburFontSize(it)
+                                            },
+                                            onTadabburPinchActive = { isPinchingTadabbur = it },
                                             onSelectBook = onSelectBook,
                                             onMarkStoppedHere = { onMarkStoppedAyah(refSurah.number, refAyah.numberInSurah) },
                                             onPlayAyah = { onPlayAyah(refSurah.number, refAyah.numberInSurah) },
@@ -428,7 +447,7 @@ fun MushafPageScreen(
                         // Single-Page RTL Pager (Phones & Portrait Tablets/Foldables — 604 Pages)
                         HorizontalPager(
                             state = singlePagerState,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize().then(quranPinchMod)
                         ) { idx ->
                             val pageInfo = content.pageByNumber(idx + 1)
                             if (pageInfo != null) {
@@ -457,8 +476,9 @@ fun MushafPageScreen(
                 }
 
                 FontZoomIndicatorPill(
-                    visible = isPinching,
-                    fontSizeSp = liveFontSizeSp,
+                    visible = isPinchingQuran || isPinchingTadabbur,
+                    fontSizeSp = if (isPinchingTadabbur) liveTadabburFontSp else liveFontSizeSp,
+                    label = if (isPinchingTadabbur) "خط التدبر" else "خط المصحف",
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 14.dp)
@@ -498,38 +518,56 @@ fun MushafPageScreen(
             val a = s?.ayahs?.getOrNull(inspectedRef.ayah - 1)
             if (s != null && a != null) {
                 ModalBottomSheet(onDismissRequest = onClearInspectAyah) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 18.dp, vertical = 8.dp)
-                    ) {
-                        AyahMultiBookComparisonContent(
-                            surah = s,
-                            ayah = a,
-                            books = content.manifest.books,
-                            selectedBookId = uiState.settings.selectedBookId,
-                            comparedBooksMap = uiState.comparedBooksMap,
-                            isComparing = uiState.isComparingBooks,
-                            isStoppedHere = uiState.settings.stoppedAyah?.surahNumber == s.number &&
-                                uiState.settings.stoppedAyah?.ayahNumber == a.numberInSurah,
-                            isBookmarked = uiState.bookmarks.any {
-                                it.surahNumber == s.number && it.ayahNumber == a.numberInSurah
-                            },
-                            ayahNotes = uiState.journal.filter {
-                                it.surahNumber == s.number && it.ayahNumber == a.numberInSurah
-                            },
-                            isDark = palette.isDark,
-                            onSelectBook = onSelectBook,
-                            onMarkStoppedHere = { onMarkStoppedAyah(s.number, a.numberInSurah) },
-                            onPlayAyah = { onPlayAyah(s.number, a.numberInSurah) },
-                            onToggleBookmark = { onToggleBookmark(s.number, a.numberInSurah) },
-                            onAddJournal = {
-                                onClearInspectAyah()
-                                journalTarget = s to a
-                            }
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 18.dp, vertical = 8.dp)
+                        ) {
+                            AyahMultiBookComparisonContent(
+                                surah = s,
+                                ayah = a,
+                                books = content.manifest.books,
+                                selectedBookId = uiState.settings.selectedBookId,
+                                comparedBooksMap = uiState.comparedBooksMap,
+                                isComparing = uiState.isComparingBooks,
+                                isStoppedHere = uiState.settings.stoppedAyah?.surahNumber == s.number &&
+                                    uiState.settings.stoppedAyah?.ayahNumber == a.numberInSurah,
+                                isBookmarked = uiState.bookmarks.any {
+                                    it.surahNumber == s.number && it.ayahNumber == a.numberInSurah
+                                },
+                                ayahNotes = uiState.journal.filter {
+                                    it.surahNumber == s.number && it.ayahNumber == a.numberInSurah
+                                },
+                                isDark = palette.isDark,
+                                tadabburFontSizeSp = liveTadabburFontSp,
+                                onPreviewTadabburFont = { liveTadabburFontSp = it },
+                                onCommitTadabburFont = {
+                                    liveTadabburFontSp = it
+                                    onSetTadabburFontSize(it)
+                                },
+                                onTadabburPinchActive = { isPinchingTadabbur = it },
+                                onSelectBook = onSelectBook,
+                                onMarkStoppedHere = { onMarkStoppedAyah(s.number, a.numberInSurah) },
+                                onPlayAyah = { onPlayAyah(s.number, a.numberInSurah) },
+                                onToggleBookmark = { onToggleBookmark(s.number, a.numberInSurah) },
+                                onAddJournal = {
+                                    onClearInspectAyah()
+                                    journalTarget = s to a
+                                }
+                            )
+                            Spacer(Modifier.height(24.dp))
+                        }
+
+                        FontZoomIndicatorPill(
+                            visible = isPinchingTadabbur,
+                            fontSizeSp = liveTadabburFontSp,
+                            label = "خط التدبر",
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 8.dp)
                         )
-                        Spacer(Modifier.height(24.dp))
                     }
                 }
             }
@@ -597,13 +635,28 @@ fun MushafPageScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("حجم الخط العثماني (${ArabicNormalizer.toArabicDigits(uiState.settings.quranFontSizeSp.toInt())})")
+                        Text("حجم خط المصحف (${ArabicNormalizer.toArabicDigits(uiState.settings.quranFontSizeSp.toInt())})")
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilledTonalIconButton(onClick = { onAdjustFont(-2f) }) {
-                                Icon(Icons.Rounded.Remove, contentDescription = "تصغير")
+                                Icon(Icons.Rounded.Remove, contentDescription = "تصغير خط المصحف")
                             }
                             FilledTonalIconButton(onClick = { onAdjustFont(2f) }) {
-                                Icon(Icons.Rounded.Add, contentDescription = "تكبير")
+                                Icon(Icons.Rounded.Add, contentDescription = "تكبير خط المصحف")
+                            }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("حجم خط التدبر (${ArabicNormalizer.toArabicDigits(uiState.settings.tadabburFontSizeSp.toInt())})")
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalIconButton(onClick = { onAdjustTadabburFont(-2f) }) {
+                                Icon(Icons.Rounded.Remove, contentDescription = "تصغير خط التدبر")
+                            }
+                            FilledTonalIconButton(onClick = { onAdjustTadabburFont(2f) }) {
+                                Icon(Icons.Rounded.Add, contentDescription = "تكبير خط التدبر")
                             }
                         }
                     }
