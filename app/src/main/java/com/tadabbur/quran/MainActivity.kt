@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,14 +18,18 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.tadabbur.quran.model.ReaderMode
 import com.tadabbur.quran.model.ReadingTheme
 import com.tadabbur.quran.ui.MainTab
 import com.tadabbur.quran.ui.MainViewModel
+import com.tadabbur.quran.ui.ReaderDestination
 import com.tadabbur.quran.ui.components.MiniAudioPlayerBar
+import com.tadabbur.quran.ui.components.SourcesVerificationSheet
 import com.tadabbur.quran.ui.screens.HomeScreen
 import com.tadabbur.quran.ui.screens.JournalScreen
 import com.tadabbur.quran.ui.screens.LectureDetailSheet
 import com.tadabbur.quran.ui.screens.LecturesScreen
+import com.tadabbur.quran.ui.screens.MushafPageScreen
 import com.tadabbur.quran.ui.screens.MushafScreen
 import com.tadabbur.quran.ui.screens.SurahReaderScreen
 import com.tadabbur.quran.ui.screens.TadabburHubScreen
@@ -59,43 +64,66 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
     val isDark = uiState.settings.readingTheme == ReadingTheme.NIGHT
 
     QuranTadabburTheme(darkTheme = isDark) {
-        val readerRoute = uiState.readerRoute
-        if (readerRoute != null) {
-            BackHandler { viewModel.closeReader() }
+        val readerDest = uiState.readerDest
+        if (readerDest != null) {
+            BackHandler {
+                viewModel.clearAyahComparison()
+                viewModel.closeReader()
+            }
         }
 
-        Scaffold(
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            bottomBar = {
-                Column {
-                    MiniAudioPlayerBar(
-                        audioState = audioState,
-                        onTogglePlay = { viewModel.audioManager.togglePlayPause() },
-                        onNext = { viewModel.audioManager.nextAyah() },
-                        onPrev = { viewModel.audioManager.previousAyah() },
-                        onSeekRelative = { viewModel.audioManager.seekRelative(it) },
-                        onCycleSpeed = { viewModel.audioManager.cyclePlaybackSpeed() },
-                        onStop = { viewModel.audioManager.stop() }
-                    )
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val useNavigationRail = maxWidth >= 700.dp && readerDest == null
 
-                    if (readerRoute == null) {
-                        NavigationBar {
+            Scaffold(
+                snackbarHost = { SnackbarHost(snackbarHostState) },
+                bottomBar = {
+                    Column {
+                        MiniAudioPlayerBar(
+                            audioState = audioState,
+                            onTogglePlay = { viewModel.audioManager.togglePlayPause() },
+                            onNext = { viewModel.audioManager.nextAyah() },
+                            onPrev = { viewModel.audioManager.previousAyah() },
+                            onSeekRelative = { viewModel.audioManager.seekRelative(it) },
+                            onCycleSpeed = { viewModel.audioManager.cyclePlaybackSpeed() },
+                            onStop = { viewModel.audioManager.stop() }
+                        )
+
+                        if (readerDest == null && !useNavigationRail) {
+                            NavigationBar {
+                                MainTab.entries.forEach { tab ->
+                                    NavigationBarItem(
+                                        selected = uiState.activeTab == tab,
+                                        onClick = { viewModel.selectTab(tab) },
+                                        icon = { TabIcon(tab) },
+                                        label = {
+                                            Text(
+                                                text = tab.titleAr,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            ) { innerPadding ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) {
+                    // Adaptive RTL NavigationRail on Tablets & Unfolded Foldables
+                    if (useNavigationRail) {
+                        NavigationRail {
+                            Spacer(Modifier.height(12.dp))
                             MainTab.entries.forEach { tab ->
-                                NavigationBarItem(
+                                NavigationRailItem(
                                     selected = uiState.activeTab == tab,
                                     onClick = { viewModel.selectTab(tab) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = when (tab) {
-                                                MainTab.HOME -> Icons.Rounded.Home
-                                                MainTab.MUSHAF -> Icons.Rounded.MenuBook
-                                                MainTab.TADABBUR -> Icons.Rounded.AutoAwesome
-                                                MainTab.LECTURES -> Icons.Rounded.Headphones
-                                                MainTab.JOURNAL -> Icons.Rounded.EditNote
-                                            },
-                                            contentDescription = tab.titleAr
-                                        )
-                                    },
+                                    icon = { TabIcon(tab) },
                                     label = {
                                         Text(
                                             text = tab.titleAr,
@@ -107,144 +135,227 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                             }
                         }
                     }
-                }
-            }
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            ) {
-                val content = uiState.content
-                when {
-                    uiState.isLoading -> {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                CircularProgressIndicator()
-                                Text(
-                                    text = "جاري تحميل المصحف الشريف ومنهج التدبر...",
-                                    style = MaterialTheme.typography.titleMedium
+
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                        val content = uiState.content
+                        when {
+                            uiState.isLoading -> {
+                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        CircularProgressIndicator()
+                                        Text(
+                                            text = "جاري تحميل المصحف والكتب الثمانية الموثّقة...",
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
+                                    }
+                                }
+                            }
+
+                            uiState.loadError != null || content == null -> {
+                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = uiState.loadError ?: "تعذّر تحميل البيانات.",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        modifier = Modifier.padding(24.dp)
+                                    )
+                                }
+                            }
+
+                            readerDest is ReaderDestination.PageView -> {
+                                MushafPageScreen(
+                                    initialPage = readerDest.pageNumber,
+                                    highlightSurah = readerDest.highlightSurah,
+                                    highlightAyah = readerDest.highlightAyah,
+                                    uiState = uiState,
+                                    audioState = audioState,
+                                    content = content,
+                                    onBack = {
+                                        viewModel.clearAyahComparison()
+                                        viewModel.closeReader()
+                                    },
+                                    onPageChanged = { viewModel.updateCurrentPageOnly(it) },
+                                    onSwitchToPassageMode = { viewModel.setReaderMode(ReaderMode.PASSAGE_TADABBUR) },
+                                    onSetTabletPageMode = { viewModel.setTabletPageMode(it) },
+                                    onSelectBook = { viewModel.selectBook(it) },
+                                    onInspectAyah = { s, a -> viewModel.loadAyahComparison(s, a) },
+                                    onClearInspectAyah = { viewModel.clearAyahComparison() },
+                                    onMarkStoppedAyah = { s, a -> viewModel.markStoppedAyah(s, a) },
+                                    onPlayAyah = { s, a -> viewModel.playSurahFromAyah(s, a) },
+                                    onToggleBookmark = { s, a -> viewModel.toggleBookmark(s, a) },
+                                    onSaveJournal = { s, a, title, body, action, bookId ->
+                                        viewModel.saveJournalEntry(null, s, a, bookId, title, body, action)
+                                    },
+                                    onSetTheme = { viewModel.setReadingTheme(it) },
+                                    onAdjustFont = { viewModel.adjustFontSize(it) }
                                 )
                             }
-                        }
-                    }
 
-                    uiState.loadError != null || content == null -> {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(
-                                text = uiState.loadError ?: "تعذّر تحميل البيانات.",
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(24.dp)
-                            )
-                        }
-                    }
-
-                    readerRoute != null -> {
-                        SurahReaderScreen(
-                            surahNumber = readerRoute.surahNumber,
-                            targetAyah = readerRoute.targetAyah,
-                            uiState = uiState,
-                            audioState = audioState,
-                            content = content,
-                            onBack = { viewModel.closeReader() },
-                            onNavigateSurah = { s, a -> viewModel.openSurah(s, a) },
-                            onOpenLecture = { lecId -> viewModel.openLecture(lecId) },
-                            onPlayAyah = { s, a -> viewModel.playSurahFromAyah(s, a) },
-                            onDownloadSurahAudio = { s -> viewModel.downloadSurahAudio(s) },
-                            onSelectReciter = { id -> viewModel.selectReciter(id) },
-                            onToggleBookmark = { s, a -> viewModel.toggleBookmark(s, a) },
-                            onSaveJournal = { s, a, title, body, action, lens ->
-                                viewModel.saveJournalEntry(null, s, a, lens, title, body, action)
-                            },
-                            onSetTheme = { viewModel.setReadingTheme(it) },
-                            onAdjustFont = { viewModel.adjustFontSize(it) },
-                            onToggleContinuous = { viewModel.toggleContinuousMode() }
-                        )
-                    }
-
-                    else -> {
-                        when (uiState.activeTab) {
-                            MainTab.HOME -> HomeScreen(
-                                uiState = uiState,
-                                content = content,
-                                dailyAyah = viewModel.dailyAyahTadabbur(),
-                                onOpenSurah = { s, a -> viewModel.openSurah(s, a) },
-                                onSelectTab = { viewModel.selectTab(it) },
-                                onOpenScholarLectures = { viewModel.openLecturesForScholar(it) },
-                                onOpenLecture = { viewModel.openLecture(it) },
-                                onCycleTheme = {
-                                    val next = when (uiState.settings.readingTheme) {
-                                        ReadingTheme.PARCHMENT -> ReadingTheme.SEPIA
-                                        ReadingTheme.SEPIA -> ReadingTheme.NIGHT
-                                        ReadingTheme.NIGHT -> ReadingTheme.PARCHMENT
-                                    }
-                                    viewModel.setReadingTheme(next)
+                            readerDest is ReaderDestination.SurahView -> {
+                                val passageBlocks = remember(
+                                    readerDest.surahNumber,
+                                    uiState.activeBookData
+                                ) {
+                                    viewModel.buildPassagesForSurah(readerDest.surahNumber)
                                 }
-                            )
+                                SurahReaderScreen(
+                                    surahNumber = readerDest.surahNumber,
+                                    targetAyah = readerDest.targetAyah,
+                                    uiState = uiState,
+                                    audioState = audioState,
+                                    content = content,
+                                    passageBlocks = passageBlocks,
+                                    onBack = {
+                                        viewModel.clearAyahComparison()
+                                        viewModel.closeReader()
+                                    },
+                                    onNavigateSurah = { s, a ->
+                                        viewModel.clearAyahComparison()
+                                        viewModel.openSurah(s, a)
+                                    },
+                                    onOpenMushafPage = { p, s, a ->
+                                        viewModel.clearAyahComparison()
+                                        viewModel.openMushafPage(p, s, a)
+                                    },
+                                    onSetReaderMode = { viewModel.setReaderMode(it) },
+                                    onSelectBook = { viewModel.selectBook(it) },
+                                    onInspectAyah = { s, a -> viewModel.loadAyahComparison(s, a) },
+                                    onClearInspectAyah = { viewModel.clearAyahComparison() },
+                                    onMarkStoppedAyah = { s, a -> viewModel.markStoppedAyah(s, a) },
+                                    onOpenLecture = { viewModel.openLecture(it) },
+                                    onPlayAyah = { s, a -> viewModel.playSurahFromAyah(s, a) },
+                                    onDownloadSurahAudio = { viewModel.downloadSurahAudio(it) },
+                                    onSelectReciter = { viewModel.selectReciter(it) },
+                                    onToggleBookmark = { s, a -> viewModel.toggleBookmark(s, a) },
+                                    onSaveJournal = { s, a, title, body, action, bookId ->
+                                        viewModel.saveJournalEntry(null, s, a, bookId, title, body, action)
+                                    },
+                                    onSetTheme = { viewModel.setReadingTheme(it) },
+                                    onAdjustFont = { viewModel.adjustFontSize(it) }
+                                )
+                            }
 
-                            MainTab.MUSHAF -> MushafScreen(
+                            else -> {
+                                when (uiState.activeTab) {
+                                    MainTab.HOME -> HomeScreen(
+                                        uiState = uiState,
+                                        content = content,
+                                        dailyPair = viewModel.dailyAyahPair(),
+                                        onOpenSurah = { s, a -> viewModel.openSurah(s, a) },
+                                        onOpenMushafPage = { p, s, a -> viewModel.openMushafPage(p, s, a) },
+                                        onResumeStopped = { preferPage -> viewModel.resumeStoppedAyah(preferPage) },
+                                        onSelectBookAndOpen = { bookId ->
+                                            viewModel.selectBook(bookId)
+                                            viewModel.resumeStoppedAyah(false)
+                                        },
+                                        onSelectTab = { viewModel.selectTab(it) },
+                                        onOpenScholarLectures = { viewModel.openLecturesForScholar(it) },
+                                        onOpenSourcesVerification = { viewModel.setShowSourcesVerification(true) },
+                                        onCycleTheme = {
+                                            val next = when (uiState.settings.readingTheme) {
+                                                ReadingTheme.PARCHMENT -> ReadingTheme.SEPIA
+                                                ReadingTheme.SEPIA -> ReadingTheme.NIGHT
+                                                ReadingTheme.NIGHT -> ReadingTheme.PARCHMENT
+                                            }
+                                            viewModel.setReadingTheme(next)
+                                        }
+                                    )
+
+                                    MainTab.MUSHAF -> MushafScreen(
+                                        uiState = uiState,
+                                        audioState = audioState,
+                                        content = content,
+                                        onSearchChange = { viewModel.updateSearchQuery(it) },
+                                        onOpenSurah = { s, a -> viewModel.openSurah(s, a) },
+                                        onOpenMushafPage = { p, s, a -> viewModel.openMushafPage(p, s, a) }
+                                    )
+
+                                    MainTab.TADABBUR -> TadabburHubScreen(
+                                        uiState = uiState,
+                                        content = content,
+                                        onSelectBookAndOpen = { bookId ->
+                                            viewModel.selectBook(bookId)
+                                            viewModel.resumeStoppedAyah(false)
+                                        },
+                                        onOpenScholarLectures = { viewModel.openLecturesForScholar(it) },
+                                        onOpenSourcesVerification = { viewModel.setShowSourcesVerification(true) }
+                                    )
+
+                                    MainTab.LECTURES -> LecturesScreen(
+                                        uiState = uiState,
+                                        audioState = audioState,
+                                        content = content,
+                                        onSelectScholarFilter = { viewModel.setScholarFilter(it) },
+                                        onOpenLecture = { viewModel.openLecture(it) },
+                                        onAddCustomLecture = { title, scholarId, series, topic, surahNum, summary, url, uri ->
+                                            viewModel.addCustomLecture(title, scholarId, series, topic, surahNum, summary, url, uri)
+                                        }
+                                    )
+
+                                    MainTab.JOURNAL -> JournalScreen(
+                                        uiState = uiState,
+                                        content = content,
+                                        onOpenSurah = { s, a -> viewModel.openSurah(s, a) },
+                                        onOpenMushafPage = { p, s, a -> viewModel.openMushafPage(p, s, a) },
+                                        onSaveJournal = { id, s, a, title, body, action, bookId ->
+                                            viewModel.saveJournalEntry(id, s, a, bookId, title, body, action)
+                                        },
+                                        onDeleteJournal = { viewModel.deleteJournalEntry(it) },
+                                        onRemoveBookmark = { s, a -> viewModel.toggleBookmark(s, a) },
+                                        onBuildExportText = { viewModel.buildJournalExportText() }
+                                    )
+                                }
+                            }
+                        }
+
+                        // Lecture Detail Modal Sheet
+                        val selectedLec = uiState.selectedLectureId?.let { id ->
+                            uiState.allLectures.firstOrNull { it.id == id }
+                        }
+                        if (selectedLec != null && content != null) {
+                            LectureDetailSheet(
+                                lecture = selectedLec,
                                 uiState = uiState,
                                 audioState = audioState,
                                 content = content,
-                                onSearchChange = { viewModel.updateSearchQuery(it) },
-                                onOpenSurah = { s, a -> viewModel.openSurah(s, a) }
-                            )
-
-                            MainTab.TADABBUR -> TadabburHubScreen(
-                                uiState = uiState,
-                                content = content,
+                                onDismiss = { viewModel.openLecture(null) },
                                 onOpenSurah = { s, a -> viewModel.openSurah(s, a) },
-                                onOpenScholarLectures = { viewModel.openLecturesForScholar(it) }
+                                onPlayLocalAudio = { viewModel.playLectureAudio(it) },
+                                onAttachAudio = { id, uri -> viewModel.attachLocalAudioToLecture(id, uri) },
+                                onToggleCompleted = { viewModel.toggleLectureCompleted(it) },
+                                onDeleteCustomLecture = { viewModel.deleteCustomLecture(it) }
                             )
+                        }
 
-                            MainTab.LECTURES -> LecturesScreen(
-                                uiState = uiState,
-                                audioState = audioState,
-                                content = content,
-                                onSelectScholarFilter = { viewModel.setScholarFilter(it) },
-                                onOpenLecture = { viewModel.openLecture(it) },
-                                onAddCustomLecture = { title, scholarId, series, topic, surahNum, summary, url, uri ->
-                                    viewModel.addCustomLecture(title, scholarId, series, topic, surahNum, summary, url, uri)
-                                }
-                            )
-
-                            MainTab.JOURNAL -> JournalScreen(
-                                uiState = uiState,
-                                content = content,
-                                onOpenSurah = { s, a -> viewModel.openSurah(s, a) },
-                                onSaveJournal = { id, s, a, title, body, action, lens ->
-                                    viewModel.saveJournalEntry(id, s, a, lens, title, body, action)
-                                },
-                                onDeleteJournal = { viewModel.deleteJournalEntry(it) },
-                                onRemoveBookmark = { s, a -> viewModel.toggleBookmark(s, a) },
-                                onBuildExportText = { viewModel.buildJournalExportText() }
+                        // Sources & SHA-256 Verification Sheet
+                        if (uiState.showSourcesVerificationSheet && content != null) {
+                            SourcesVerificationSheet(
+                                manifest = content.manifest,
+                                verifiedChecksums = uiState.verifiedChecksums,
+                                isVerifying = uiState.isVerifyingChecksums,
+                                onRunVerification = { viewModel.verifyAllAssetsChecksums() },
+                                onDismiss = { viewModel.setShowSourcesVerification(false) }
                             )
                         }
                     }
-                }
-
-                // Lecture Detail Modal Sheet (accessible from Home, Reader, or Lectures tab)
-                val selectedLec = uiState.selectedLectureId?.let { id ->
-                    uiState.allLectures.firstOrNull { it.id == id }
-                }
-                if (selectedLec != null && content != null) {
-                    LectureDetailSheet(
-                        lecture = selectedLec,
-                        uiState = uiState,
-                        audioState = audioState,
-                        content = content,
-                        onDismiss = { viewModel.openLecture(null) },
-                        onOpenSurah = { s, a -> viewModel.openSurah(s, a) },
-                        onPlayLocalAudio = { viewModel.playLectureAudio(it) },
-                        onAttachAudio = { id, uri -> viewModel.attachLocalAudioToLecture(id, uri) },
-                        onToggleCompleted = { viewModel.toggleLectureCompleted(it) },
-                        onDeleteCustomLecture = { viewModel.deleteCustomLecture(it) }
-                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun TabIcon(tab: MainTab) {
+    Icon(
+        imageVector = when (tab) {
+            MainTab.HOME -> Icons.Rounded.Home
+            MainTab.MUSHAF -> Icons.AutoMirrored.Rounded.MenuBook
+            MainTab.TADABBUR -> Icons.Rounded.Verified
+            MainTab.LECTURES -> Icons.Rounded.Headphones
+            MainTab.JOURNAL -> Icons.Rounded.EditNote
+        },
+        contentDescription = tab.titleAr
+    )
 }

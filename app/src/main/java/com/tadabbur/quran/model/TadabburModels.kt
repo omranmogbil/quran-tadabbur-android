@@ -1,16 +1,72 @@
 package com.tadabbur.quran.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-enum class ScholarLens(val id: String, val displayName: String, val shortTitle: String) {
-    AHMED("ahmed_abdelmoneim", "د. أحمد عبد المنعم", "تربوي ونفسي"),
-    GAMAL("gamal_abdelsattar", "د. جمال عبد الستار", "دعوي وواقعي"),
-    MASARI("muhammad_almasari", "د. محمد المسعري", "تحليلي ومفهومي");
+@Serializable
+data class QuranSourceInfo(
+    val title: String,
+    val apiSource: String,
+    val surahCount: Int,
+    val ayahCount: Int,
+    val pageCount: Int,
+    val sha256: String
+)
 
-    companion object {
-        fun fromId(id: String): ScholarLens = entries.firstOrNull { it.id == id } ?: AHMED
-    }
+@Serializable
+data class TadabburBookMeta(
+    val id: String,
+    val title: String,
+    val shortTitle: String,
+    val author: String,
+    val schoolTag: String,
+    val description: String,
+    val accentHex: String,
+    val assetPath: String,
+    val sourceRepoUrl: String,
+    val sourceSlug: String,
+    val coveredSurahs: Int,
+    val coveredAyahs: Int,
+    val passageCount: Int,
+    val compressedBytes: Long,
+    val sha256: String
+)
+
+@Serializable
+data class SourcesManifest(
+    val version: String,
+    val quranSource: QuranSourceInfo,
+    val books: List<TadabburBookMeta>
+)
+
+@Serializable
+data class TadabburPassage(
+    @SerialName("s") val startAyah: Int,
+    @SerialName("e") val endAyah: Int,
+    @SerialName("t") val text: String
+)
+
+@Serializable
+data class TadabburBookData(
+    val id: String,
+    val title: String,
+    val author: String,
+    val surahs: Map<String, List<TadabburPassage>>
+) {
+    fun passagesForSurah(surahNumber: Int): List<TadabburPassage> =
+        surahs[surahNumber.toString()].orEmpty()
+
+    fun passageForAyah(surahNumber: Int, ayahNumber: Int): TadabburPassage? =
+        passagesForSurah(surahNumber).firstOrNull { ayahNumber in it.startAyah..it.endAyah }
 }
+
+data class DisplayPassageBlock(
+    val startAyah: Int,
+    val endAyah: Int,
+    val ayahs: List<Ayah>,
+    val commentaryText: String?,
+    val commentaryRangeLabel: String?
+)
 
 @Serializable
 data class ScholarProfile(
@@ -24,45 +80,9 @@ data class ScholarProfile(
     val methodologySummary: String,
     val principles: List<String>,
     val guidingQuestions: List<String>,
-    val famousSeries: List<String>
+    val famousSeries: List<String>,
+    val recommendedBookId: String = "tadabbur_wa_amal"
 )
-
-@Serializable
-data class SurahTadabbur(
-    val surahNumber: Int,
-    val centralTheme: String,
-    val openingClosingLink: String,
-    val ahmedLens: String,
-    val gamalLens: String,
-    val masariLens: String,
-    val keyConcepts: List<String>,
-    val pivotalAyahs: List<Int>,
-    val reflectionQuestion: String
-) {
-    fun textForLens(lens: ScholarLens): String = when (lens) {
-        ScholarLens.AHMED -> ahmedLens
-        ScholarLens.GAMAL -> gamalLens
-        ScholarLens.MASARI -> masariLens
-    }
-}
-
-@Serializable
-data class AyahTadabbur(
-    val surah: Int,
-    val ayah: Int,
-    val title: String,
-    val keyTerm: String,
-    val ahmedNote: String,
-    val gamalNote: String,
-    val masariNote: String,
-    val actionStep: String
-) {
-    fun noteForLens(lens: ScholarLens): String = when (lens) {
-        ScholarLens.AHMED -> ahmedNote
-        ScholarLens.GAMAL -> gamalNote
-        ScholarLens.MASARI -> masariNote
-    }
-}
 
 @Serializable
 data class LectureOutlineSegment(
@@ -94,7 +114,7 @@ data class JournalEntry(
     val id: String,
     val surahNumber: Int,
     val ayahNumber: Int,
-    val scholarLensId: String,
+    val sourceBookId: String = "tadabbur_wa_amal",
     val title: String,
     val content: String,
     val actionPlan: String = "",
@@ -106,8 +126,19 @@ data class JournalEntry(
 data class BookmarkItem(
     val surahNumber: Int,
     val ayahNumber: Int,
+    val pageNumber: Int = 1,
     val label: String = "",
     val createdAtMillis: Long
+)
+
+@Serializable
+data class StoppedAyahMarker(
+    val surahNumber: Int,
+    val ayahNumber: Int,
+    val pageNumber: Int,
+    val juzNumber: Int,
+    val note: String = "",
+    val savedAtMillis: Long
 )
 
 @Serializable
@@ -118,12 +149,30 @@ enum class ReadingTheme(val labelAr: String) {
 }
 
 @Serializable
+enum class ReaderMode(val labelAr: String) {
+    PASSAGE_TADABBUR("المقاطع والتدبر"),
+    MUSHAF_PAGE("المصحف بالصفحة"),
+    AYAH_BY_AYAH("آية بآية")
+}
+
+@Serializable
+enum class TabletPageMode(val labelAr: String) {
+    DUAL_MUSHAF_PAGES("صفحتان متقابلتان"),
+    PAGE_AND_TADABBUR("صفحة + لوحة التدبر")
+}
+
+@Serializable
 data class AppSettings(
     val lastSurahNumber: Int = 1,
     val lastAyahNumber: Int = 1,
-    val quranFontSizeSp: Float = 26f,
+    val lastPageNumber: Int = 1,
+    val stoppedAyah: StoppedAyahMarker? = null,
+    val recentStops: List<StoppedAyahMarker> = emptyList(),
+    val selectedBookId: String = "tadabbur_wa_amal",
+    val readerMode: ReaderMode = ReaderMode.PASSAGE_TADABBUR,
+    val tabletPageMode: TabletPageMode = TabletPageMode.DUAL_MUSHAF_PAGES,
+    val quranFontSizeSp: Float = 25f,
     val readingTheme: ReadingTheme = ReadingTheme.PARCHMENT,
-    val mushafContinuousMode: Boolean = false,
     val selectedReciterId: String = "ar.alafasy",
     val completedLectureIds: Set<String> = emptySet(),
     val attachedLectureAudio: Map<String, String> = emptyMap()

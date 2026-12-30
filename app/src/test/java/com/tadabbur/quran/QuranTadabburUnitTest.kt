@@ -1,18 +1,19 @@
 package com.tadabbur.quran
 
 import com.tadabbur.quran.data.ArabicNormalizer
-import com.tadabbur.quran.model.AyahTadabbur
 import com.tadabbur.quran.model.BuiltInReciters
 import com.tadabbur.quran.model.Lecture
 import com.tadabbur.quran.model.QuranDataset
-import com.tadabbur.quran.model.ScholarLens
 import com.tadabbur.quran.model.ScholarProfile
-import com.tadabbur.quran.model.SurahTadabbur
+import com.tadabbur.quran.model.SourcesManifest
+import com.tadabbur.quran.model.TadabburBookData
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.security.MessageDigest
+import java.util.zip.GZIPInputStream
 
 class QuranTadabburUnitTest {
     private val json = Json { ignoreUnknownKeys = true }
@@ -25,79 +26,100 @@ class QuranTadabburUnitTest {
         return candidates.first { it.exists() }
     }
 
+    private fun sha256(file: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buf = ByteArray(16 * 1024)
+            var r = input.read(buf)
+            while (r > 0) {
+                md.update(buf, 0, r)
+                r = input.read(buf)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
     @Test
     fun arabicNormalizer_stripsDiacriticsAndUnifiesLetters() {
         val normalized = ArabicNormalizer.normalizeForSearch("إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ")
         assertEquals("اياك نعبد واياك نستعين", normalized)
-        assertEquals("١١٤", ArabicNormalizer.toArabicDigits(114))
+        assertEquals("٦٠٤", ArabicNormalizer.toArabicDigits(604))
         assertEquals(" ﴿٧﴾ ", ArabicNormalizer.ayahEndOrnament(7))
     }
 
     @Test
-    fun bundledQuranDataset_has114SurahsAnd6236Ayahs() {
-        val file = File(assetsDir(), "quran_uthmani.json")
-        val dataset = json.decodeFromString<QuranDataset>(file.readText(Charsets.UTF_8))
+    fun bundledQuranDataset_has114Surahs6236Ayahs604PagesAndValidSha256() {
+        val dir = assetsDir()
+        val quranFile = File(dir, "quran_uthmani.json")
+        val manifest = json.decodeFromString<SourcesManifest>(File(dir, "sources_manifest.json").readText(Charsets.UTF_8))
+        val dataset = json.decodeFromString<QuranDataset>(quranFile.readText(Charsets.UTF_8))
 
         assertEquals(114, dataset.surahs.size)
-        val totalAyahs = dataset.surahs.sumOf { it.ayahs.size }
-        assertEquals(6236, totalAyahs)
-        assertTrue(dataset.bismillah.isNotBlank())
-        assertEquals(7, dataset.surahs[0].ayahCount)
-        assertEquals(286, dataset.surahs[1].ayahCount)
-        assertEquals(6, dataset.surahs[113].ayahCount)
+        val allAyahs = dataset.surahs.flatMap { it.ayahs }
+        assertEquals(6236, allAyahs.size)
+
+        val uniquePages = allAyahs.map { it.page }.toSet()
+        assertEquals(604, uniquePages.size)
+        assertEquals((1..604).toSet(), uniquePages)
+
+        assertEquals(manifest.quranSource.sha256, sha256(quranFile))
     }
 
     @Test
-    fun bundledTadabburAndLectures_areCompleteAndReferentiallyValid() {
+    fun allEightAuthenticBooks_decompressMatchSha256AndAreDistinct() {
         val dir = assetsDir()
-        val quran = json.decodeFromString<QuranDataset>(File(dir, "quran_uthmani.json").readText(Charsets.UTF_8))
+        val manifest = json.decodeFromString<SourcesManifest>(File(dir, "sources_manifest.json").readText(Charsets.UTF_8))
+        assertEquals(8, manifest.books.size)
+
+        val firstAyahSamples = mutableSetOf<String>()
+
+        for (meta in manifest.books) {
+            val file = File(dir, meta.assetPath)
+            assertTrue("Missing book file ${meta.assetPath}", file.exists())
+            assertEquals("SHA-256 mismatch for ${meta.id}", meta.sha256, sha256(file))
+
+            val decoded = GZIPInputStream(file.inputStream()).bufferedReader(Charsets.UTF_8).use {
+                json.decodeFromString<TadabburBookData>(it.readText())
+            }
+            assertEquals(meta.id, decoded.id)
+            assertEquals(meta.coveredSurahs, decoded.surahs.size)
+
+            val fatiha = decoded.passageForAyah(1, 1)
+            assertTrue("Fatiha 1:1 missing in ${meta.id}", fatiha != null && fatiha.text.isNotBlank())
+            firstAyahSamples.add(fatiha!!.text.take(80))
+
+            // Verify full-Quran books cover Surah 114 too
+            if (meta.coveredSurahs == 114) {
+                val nas = decoded.passageForAyah(114, 1)
+                assertTrue("An-Nas 114:1 missing in ${meta.id}", nas != null && nas.text.isNotBlank())
+            }
+        }
+
+        // Guarantee all 8 books are genuinely distinct (zero upstream slug duplication)
+        assertEquals(8, firstAyahSamples.size)
+    }
+
+    @Test
+    fun scholarsAndLecturesCatalog_areReferentiallyValid() {
+        val dir = assetsDir()
+        val manifest = json.decodeFromString<SourcesManifest>(File(dir, "sources_manifest.json").readText(Charsets.UTF_8))
         val scholars = json.decodeFromString<List<ScholarProfile>>(File(dir, "scholars.json").readText(Charsets.UTF_8))
-        val surahTadabbur = json.decodeFromString<List<SurahTadabbur>>(File(dir, "surah_tadabbur.json").readText(Charsets.UTF_8))
-        val ayahTadabbur = json.decodeFromString<List<AyahTadabbur>>(File(dir, "ayah_tadabbur.json").readText(Charsets.UTF_8))
         val lectures = json.decodeFromString<List<Lecture>>(File(dir, "lectures.json").readText(Charsets.UTF_8))
 
-        val ayahCountBySurah = quran.surahs.associate { it.number to it.ayahCount }
-
-        assertEquals(3, scholars.size)
-        assertEquals((1..114).toList(), surahTadabbur.map { it.surahNumber })
-        for (st in surahTadabbur) {
-            val maxAyah = ayahCountBySurah.getValue(st.surahNumber)
-            assertTrue(st.centralTheme.isNotBlank())
-            assertTrue(st.ahmedLens.isNotBlank())
-            assertTrue(st.gamalLens.isNotBlank())
-            assertTrue(st.masariLens.isNotBlank())
-            st.pivotalAyahs.forEach { a ->
-                assertTrue("Invalid pivotal ayah ${st.surahNumber}:$a", a in 1..maxAyah)
-            }
-        }
-
-        assertTrue(ayahTadabbur.size >= 30)
-        for (at in ayahTadabbur) {
-            val maxAyah = ayahCountBySurah.getValue(at.surah)
-            assertTrue("Invalid ayah reflection ${at.surah}:${at.ayah}", at.ayah in 1..maxAyah)
-        }
-
-        assertTrue(lectures.size >= 24)
+        val bookIds = manifest.books.map { it.id }.toSet()
         val scholarIds = scholars.map { it.id }.toSet()
-        for (lec in lectures) {
-            assertTrue(lec.scholarId in scholarIds)
-            lec.linkedAyahs.forEach { ref ->
-                val maxAyah = ayahCountBySurah.getValue(ref.surah)
-                assertTrue("Invalid lecture ayah ref ${ref.surah}:${ref.ayah}", ref.ayah in 1..maxAyah)
-            }
-        }
-    }
 
-    @Test
-    fun recitersAndScholarLenses_resolveCorrectly() {
-        assertEquals(ScholarLens.AHMED, ScholarLens.fromId("ahmed_abdelmoneim"))
-        assertEquals(ScholarLens.GAMAL, ScholarLens.fromId("gamal_abdelsattar"))
-        assertEquals(ScholarLens.MASARI, ScholarLens.fromId("muhammad_almasari"))
+        assertEquals(8, scholars.size)
+        scholars.forEach { sc ->
+            assertTrue("Unknown recommendedBookId ${sc.recommendedBookId}", sc.recommendedBookId in bookIds)
+        }
+        assertTrue(lectures.isNotEmpty())
+        lectures.forEach { lec ->
+            assertTrue("Unknown scholar ${lec.scholarId}", lec.scholarId in scholarIds)
+            lec.linkedSurahs.forEach { sn -> assertTrue(sn in 1..114) }
+        }
 
         val reciter = BuiltInReciters.byId("ar.alafasy")
-        assertEquals(
-            "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3",
-            reciter.ayahAudioUrl(1)
-        )
+        assertEquals("https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3", reciter.ayahAudioUrl(1))
     }
 }

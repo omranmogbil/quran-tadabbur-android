@@ -2,14 +2,15 @@ package com.tadabbur.quran.data
 
 import android.content.Context
 import com.tadabbur.quran.model.Ayah
-import com.tadabbur.quran.model.AyahTadabbur
 import com.tadabbur.quran.model.JuzInfo
 import com.tadabbur.quran.model.Lecture
+import com.tadabbur.quran.model.MushafPageInfo
+import com.tadabbur.quran.model.PageSurahSegment
 import com.tadabbur.quran.model.QuranDataset
 import com.tadabbur.quran.model.QuranSearchHit
 import com.tadabbur.quran.model.ScholarProfile
+import com.tadabbur.quran.model.SourcesManifest
 import com.tadabbur.quran.model.Surah
-import com.tadabbur.quran.model.SurahTadabbur
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -17,14 +18,17 @@ import java.util.Calendar
 
 data class BundledContent(
     val quran: QuranDataset,
+    val manifest: SourcesManifest,
     val scholars: List<ScholarProfile>,
-    val surahTadabburMap: Map<Int, SurahTadabbur>,
-    val ayahTadabburList: List<AyahTadabbur>,
-    val ayahTadabburMap: Map<Pair<Int, Int>, AyahTadabbur>,
     val lectures: List<Lecture>,
     val juzList: List<JuzInfo>,
+    val pages: List<MushafPageInfo>,
     val normalizedAyahIndex: List<IndexedAyah>
-)
+) {
+    fun pageByNumber(pageNumber: Int): MushafPageInfo? =
+        pages.getOrNull(pageNumber - 1)?.takeIf { it.pageNumber == pageNumber }
+            ?: pages.firstOrNull { it.pageNumber == pageNumber }
+}
 
 data class IndexedAyah(
     val surahNumber: Int,
@@ -46,16 +50,15 @@ class AssetsRepository(private val context: Context) {
         cached?.let { return@withContext it }
 
         val quran = readAsset<QuranDataset>("quran_uthmani.json")
+        val manifest = readAsset<SourcesManifest>("sources_manifest.json")
         val scholars = readAsset<List<ScholarProfile>>("scholars.json")
-        val surahTadabburList = readAsset<List<SurahTadabbur>>("surah_tadabbur.json")
-        val ayahTadabburList = readAsset<List<AyahTadabbur>>("ayah_tadabbur.json")
         val lectures = readAsset<List<Lecture>>("lectures.json")
-
-        val surahMap = surahTadabburList.associateBy { it.surahNumber }
-        val ayahMap = ayahTadabburList.associateBy { it.surah to it.ayah }
 
         val juzFirstSeen = LinkedHashMap<Int, JuzInfo>()
         val indexedAyahs = ArrayList<IndexedAyah>(6300)
+        // pageNumber -> ordered map of surahNumber -> mutable list of ayahs
+        val pageMap = HashMap<Int, LinkedHashMap<Int, MutableList<Ayah>>>(610)
+        val surahByNum = quran.surahs.associateBy { it.number }
 
         for (surah in quran.surahs) {
             for (ayah in surah.ayahs) {
@@ -76,17 +79,39 @@ class AssetsRepository(private val context: Context) {
                         normalizedText = ArabicNormalizer.normalizeForSearch(ayah.textSimple)
                     )
                 )
+                val perPage = pageMap.getOrPut(ayah.page) { LinkedHashMap() }
+                perPage.getOrPut(surah.number) { ArrayList() }.add(ayah)
             }
+        }
+
+        val pages = (1..604).mapNotNull { pageNum ->
+            val segMap = pageMap[pageNum] ?: return@mapNotNull null
+            val segments = segMap.mapNotNull { (sn, list) ->
+                val s = surahByNum[sn] ?: return@mapNotNull null
+                PageSurahSegment(
+                    surah = s,
+                    startsHere = list.first().numberInSurah == 1,
+                    ayahs = list
+                )
+            }
+            if (segments.isEmpty()) return@mapNotNull null
+            val firstSeg = segments.first()
+            MushafPageInfo(
+                pageNumber = pageNum,
+                juzNumber = firstSeg.ayahs.first().juz,
+                primarySurahName = firstSeg.surah.shortName,
+                primarySurahNumber = firstSeg.surah.number,
+                segments = segments
+            )
         }
 
         val bundle = BundledContent(
             quran = quran,
+            manifest = manifest,
             scholars = scholars,
-            surahTadabburMap = surahMap,
-            ayahTadabburList = ayahTadabburList,
-            ayahTadabburMap = ayahMap,
             lectures = lectures,
             juzList = juzFirstSeen.values.sortedBy { it.juzNumber },
+            pages = pages,
             normalizedAyahIndex = indexedAyahs
         )
         cached = bundle
@@ -121,10 +146,12 @@ class AssetsRepository(private val context: Context) {
         return hits
     }
 
-    fun getDailyAyahTadabbur(content: BundledContent): AyahTadabbur {
-        val dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
-        val idx = dayOfYear % content.ayahTadabburList.size
-        return content.ayahTadabburList[idx]
+    fun getDailyAyah(content: BundledContent): Pair<Surah, Ayah> {
+        val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+        val idx = (day * 17) % content.normalizedAyahIndex.size
+        val item = content.normalizedAyahIndex[idx]
+        val surah = findSurah(content, item.surahNumber) ?: content.quran.surahs.first()
+        return surah to item.ayah
     }
 
     fun findSurah(content: BundledContent, surahNumber: Int): Surah? =

@@ -13,7 +13,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.tadabbur.quran.R
 import com.tadabbur.quran.model.ReadingTheme
-import com.tadabbur.quran.model.ScholarLens
 
 val QuranFontFamily = FontFamily(
     Font(R.font.amiri_quran, FontWeight.Normal)
@@ -40,13 +39,8 @@ object TadabburColors {
     val GoldSoft = Color(0xFFFBF3E0)
 
     val AhmedGreen = Color(0xFF1B6B53)
-    val AhmedGreenSoft = Color(0xFFE6F4EF)
-
     val GamalGold = Color(0xFFA67C2E)
-    val GamalGoldSoft = Color(0xFFFAF1DD)
-
     val MasariBlue = Color(0xFF244E73)
-    val MasariBlueSoft = Color(0xFFE7EFF6)
 
     val ParchmentBg = Color(0xFFFAF6EE)
     val ParchmentSurface = Color(0xFFFFFFFF)
@@ -66,27 +60,15 @@ object TadabburColors {
     val NightInk = Color(0xFFEDE6D6)
     val NightMuted = Color(0xFF9EB3AA)
 
-    fun lensAccent(lens: ScholarLens): Color = when (lens) {
-        ScholarLens.AHMED -> AhmedGreen
-        ScholarLens.GAMAL -> GamalGold
-        ScholarLens.MASARI -> MasariBlue
+    fun parseHex(hex: String, fallback: Color = EmeraldPrimary): Color {
+        return runCatching {
+            val clean = hex.trim().removePrefix("#")
+            Color(android.graphics.Color.parseColor("#$clean"))
+        }.getOrElse { fallback }
     }
 
-    fun lensSoftBg(lens: ScholarLens, isDark: Boolean): Color = if (isDark) {
-        when (lens) {
-            ScholarLens.AHMED -> Color(0xFF14382C)
-            ScholarLens.GAMAL -> Color(0xFF332813)
-            ScholarLens.MASARI -> Color(0xFF15293B)
-        }
-    } else {
-        when (lens) {
-            ScholarLens.AHMED -> AhmedGreenSoft
-            ScholarLens.GAMAL -> GamalGoldSoft
-            ScholarLens.MASARI -> MasariBlueSoft
-        }
-    }
-
-    fun lensAccentById(id: String): Color = lensAccent(ScholarLens.fromId(id))
+    fun softTint(accent: Color, isDark: Boolean): Color =
+        accent.copy(alpha = if (isDark) 0.22f else 0.11f)
 }
 
 data class ReaderPalette(
@@ -99,6 +81,7 @@ data class ReaderPalette(
     val accent: Color,
     val gold: Color,
     val highlightAyahBg: Color,
+    val stoppedAyahBg: Color,
     val isDark: Boolean
 )
 
@@ -113,6 +96,7 @@ fun ReadingTheme.toPalette(): ReaderPalette = when (this) {
         accent = TadabburColors.EmeraldDark,
         gold = TadabburColors.GoldDark,
         highlightAyahBg = Color(0xFFE7F3EE),
+        stoppedAyahBg = Color(0xFFFBF1D8),
         isDark = false
     )
     ReadingTheme.SEPIA -> ReaderPalette(
@@ -125,6 +109,7 @@ fun ReadingTheme.toPalette(): ReaderPalette = when (this) {
         accent = Color(0xFF4A371E),
         gold = TadabburColors.GoldDark,
         highlightAyahBg = Color(0xFFE5D2AE),
+        stoppedAyahBg = Color(0xFFF2DCAC),
         isDark = false
     )
     ReadingTheme.NIGHT -> ReaderPalette(
@@ -137,6 +122,7 @@ fun ReadingTheme.toPalette(): ReaderPalette = when (this) {
         accent = TadabburColors.GoldPrimary,
         gold = TadabburColors.GoldPrimary,
         highlightAyahBg = Color(0xFF1A3D31),
+        stoppedAyahBg = Color(0xFF332A14),
         isDark = true
     )
 }

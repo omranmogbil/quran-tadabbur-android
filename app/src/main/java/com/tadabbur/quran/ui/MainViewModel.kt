@@ -8,15 +8,22 @@ import com.tadabbur.quran.audio.AudioPlayerManager
 import com.tadabbur.quran.audio.AudioUiState
 import com.tadabbur.quran.data.AssetsRepository
 import com.tadabbur.quran.data.BundledContent
+import com.tadabbur.quran.data.TadabburBookRepository
 import com.tadabbur.quran.data.UserStorageRepository
 import com.tadabbur.quran.model.AppSettings
 import com.tadabbur.quran.model.AyahRef
 import com.tadabbur.quran.model.BookmarkItem
+import com.tadabbur.quran.model.DisplayPassageBlock
 import com.tadabbur.quran.model.JournalEntry
 import com.tadabbur.quran.model.Lecture
 import com.tadabbur.quran.model.QuranSearchHit
+import com.tadabbur.quran.model.ReaderMode
 import com.tadabbur.quran.model.ReadingTheme
-import com.tadabbur.quran.model.ScholarLens
+import com.tadabbur.quran.model.StoppedAyahMarker
+import com.tadabbur.quran.model.TadabburBookData
+import com.tadabbur.quran.model.TadabburBookMeta
+import com.tadabbur.quran.model.TadabburPassage
+import com.tadabbur.quran.model.TabletPageMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,23 +36,35 @@ import java.util.UUID
 enum class MainTab(val titleAr: String) {
     HOME("الرئيسية"),
     MUSHAF("المصحف"),
-    TADABBUR("التدبر"),
+    TADABBUR("المصادر والعلماء"),
     LECTURES("المحاضرات"),
     JOURNAL("دفتري")
 }
 
-data class ReaderRoute(
-    val surahNumber: Int,
-    val targetAyah: Int = 1
-)
+sealed interface ReaderDestination {
+    data class SurahView(val surahNumber: Int, val targetAyah: Int = 1) : ReaderDestination
+    data class PageView(val pageNumber: Int, val highlightSurah: Int? = null, val highlightAyah: Int? = null) : ReaderDestination
+}
 
 data class MainUiState(
     val isLoading: Boolean = true,
     val loadError: String? = null,
     val content: BundledContent? = null,
     val activeTab: MainTab = MainTab.HOME,
-    val readerRoute: ReaderRoute? = null,
+    val readerDest: ReaderDestination? = null,
     val selectedLectureId: String? = null,
+    val showSourcesVerificationSheet: Boolean = false,
+    val verifiedChecksums: Map<String, Boolean> = emptyMap(),
+    val isVerifyingChecksums: Boolean = false,
+    // Authentic book loading
+    val activeBookData: TadabburBookData? = null,
+    val isLoadingBook: Boolean = false,
+    val dailyPassageText: String? = null,
+    // Multi-book Ayah comparison
+    val comparedAyahRef: AyahRef? = null,
+    val comparedBooksMap: Map<String, TadabburPassage?> = emptyMap(),
+    val isComparingBooks: Boolean = false,
+    // User state
     val journal: List<JournalEntry> = emptyList(),
     val bookmarks: List<BookmarkItem> = emptyList(),
     val userLectures: List<Lecture> = emptyList(),
@@ -64,10 +83,15 @@ data class MainUiState(
             }
             return userLectures + bundled
         }
+
+    val activeBookMeta: TadabburBookMeta?
+        get() = content?.manifest?.books?.firstOrNull { it.id == settings.selectedBookId }
+            ?: content?.manifest?.books?.firstOrNull()
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val assetsRepo = AssetsRepository(application)
+    val bookRepo = TadabburBookRepository(application)
     private val storageRepo = UserStorageRepository(application)
     val audioManager = AudioPlayerManager(application)
 
@@ -90,6 +114,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val settings = storageRepo.loadSettings()
                 audioManager.setReciter(settings.selectedReciterId)
 
+                val initialBookMeta = bundle.manifest.books.firstOrNull { it.id == settings.selectedBookId }
+                    ?: bundle.manifest.books.first()
+
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -97,37 +124,232 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         journal = journal.sortedByDescending { e -> e.updatedAtMillis },
                         bookmarks = bookmarks.sortedByDescending { b -> b.createdAtMillis },
                         userLectures = userLectures,
-                        settings = settings
+                        settings = settings,
+                        isLoadingBook = true
+                    )
+                }
+
+                // Load initial authentic book & daily passage asynchronously
+                val bookData = bookRepo.getBook(initialBookMeta)
+                val (dailySurah, dailyAyah) = assetsRepo.getDailyAyah(bundle)
+                val tadabburMeta = bundle.manifest.books.firstOrNull { it.id == "tadabbur_wa_amal" } ?: initialBookMeta
+                val tadabburData = if (tadabburMeta.id == initialBookMeta.id) bookData else bookRepo.getBook(tadabburMeta)
+                val dailyText = tadabburData.passageForAyah(dailySurah.number, dailyAyah.numberInSurah)?.text
+
+                _uiState.update {
+                    it.copy(
+                        activeBookData = bookData,
+                        isLoadingBook = false,
+                        dailyPassageText = dailyText
                     )
                 }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        loadError = "حدث خطأ أثناء تحميل بيانات المصحف والتدبر: ${e.message}"
+                        loadError = "حدث خطأ أثناء تحميل بيانات المصحف والكتب: ${e.message}"
                     )
                 }
             }
         }
     }
 
+    fun selectBook(bookId: String) {
+        val bundle = _uiState.value.content ?: return
+        val meta = bundle.manifest.books.firstOrNull { it.id == bookId } ?: return
+        persistSettings(_uiState.value.settings.copy(selectedBookId = bookId))
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingBook = true) }
+            val loaded = bookRepo.getBook(meta)
+            _uiState.update { it.copy(activeBookData = loaded, isLoadingBook = false) }
+        }
+    }
+
+    fun buildPassagesForSurah(surahNumber: Int): List<DisplayPassageBlock> {
+        val bundle = _uiState.value.content ?: return emptyList()
+        val surah = assetsRepo.findSurah(bundle, surahNumber) ?: return emptyList()
+        return bookRepo.buildPassageBlocks(surah, _uiState.value.activeBookData)
+    }
+
+    fun loadAyahComparison(surahNumber: Int, ayahNumber: Int) {
+        val bundle = _uiState.value.content ?: return
+        val ref = AyahRef(surahNumber, ayahNumber)
+        _uiState.update {
+            it.copy(
+                comparedAyahRef = ref,
+                isComparingBooks = true
+            )
+        }
+        viewModelScope.launch {
+            val map = bookRepo.getAyahComparisonAcrossBooks(bundle.manifest.books, surahNumber, ayahNumber)
+            _uiState.update {
+                if (it.comparedAyahRef == ref) {
+                    it.copy(comparedBooksMap = map, isComparingBooks = false)
+                } else it
+            }
+        }
+    }
+
+    fun clearAyahComparison() {
+        _uiState.update { it.copy(comparedAyahRef = null, comparedBooksMap = emptyMap(), isComparingBooks = false) }
+    }
+
     fun selectTab(tab: MainTab) {
-        _uiState.update { it.copy(activeTab = tab, readerRoute = null) }
+        _uiState.update { it.copy(activeTab = tab, readerDest = null) }
     }
 
     fun openSurah(surahNumber: Int, targetAyah: Int = 1) {
+        val bundle = _uiState.value.content
         val clampedSurah = surahNumber.coerceIn(1, 114)
+        val clampedAyah = targetAyah.coerceAtLeast(1)
+        val page = bundle?.let { assetsRepo.findAyah(it, clampedSurah, clampedAyah)?.page } ?: 1
         _uiState.update {
             it.copy(
-                readerRoute = ReaderRoute(clampedSurah, targetAyah.coerceAtLeast(1)),
+                readerDest = ReaderDestination.SurahView(clampedSurah, clampedAyah),
                 selectedLectureId = null
             )
         }
-        updateLastRead(clampedSurah, targetAyah.coerceAtLeast(1))
+        updateAutoProgress(clampedSurah, clampedAyah, page)
+    }
+
+    fun openMushafPage(pageNumber: Int, highlightSurah: Int? = null, highlightAyah: Int? = null) {
+        val clampedPage = pageNumber.coerceIn(1, 604)
+        val bundle = _uiState.value.content
+        val pageInfo = bundle?.pageByNumber(clampedPage)
+        val surah = highlightSurah ?: pageInfo?.primarySurahNumber ?: 1
+        val ayah = highlightAyah ?: pageInfo?.segments?.firstOrNull()?.ayahs?.firstOrNull()?.numberInSurah ?: 1
+        _uiState.update {
+            it.copy(
+                readerDest = ReaderDestination.PageView(clampedPage, highlightSurah, highlightAyah),
+                selectedLectureId = null
+            )
+        }
+        updateAutoProgress(surah, ayah, clampedPage)
+    }
+
+    fun resumeStoppedAyah(preferMushafPage: Boolean = false) {
+        val stop = _uiState.value.settings.stoppedAyah
+        if (stop != null) {
+            if (preferMushafPage || _uiState.value.settings.readerMode == ReaderMode.MUSHAF_PAGE) {
+                openMushafPage(stop.pageNumber, stop.surahNumber, stop.ayahNumber)
+            } else {
+                openSurah(stop.surahNumber, stop.ayahNumber)
+            }
+        } else {
+            if (preferMushafPage || _uiState.value.settings.readerMode == ReaderMode.MUSHAF_PAGE) {
+                openMushafPage(_uiState.value.settings.lastPageNumber)
+            } else {
+                openSurah(_uiState.value.settings.lastSurahNumber, _uiState.value.settings.lastAyahNumber)
+            }
+        }
+    }
+
+    fun markStoppedAyah(surahNumber: Int, ayahNumber: Int, note: String = "") {
+        val bundle = _uiState.value.content ?: return
+        val ayah = assetsRepo.findAyah(bundle, surahNumber, ayahNumber) ?: return
+        val surah = assetsRepo.findSurah(bundle, surahNumber) ?: return
+        val marker = StoppedAyahMarker(
+            surahNumber = surahNumber,
+            ayahNumber = ayahNumber,
+            pageNumber = ayah.page,
+            juzNumber = ayah.juz,
+            note = note.trim(),
+            savedAtMillis = System.currentTimeMillis()
+        )
+        val existingHistory = _uiState.value.settings.recentStops
+            .filterNot { it.surahNumber == surahNumber && it.ayahNumber == ayahNumber }
+        val nextHistory = (listOf(marker) + existingHistory).take(6)
+
+        persistSettings(
+            _uiState.value.settings.copy(
+                stoppedAyah = marker,
+                recentStops = nextHistory,
+                lastSurahNumber = surahNumber,
+                lastAyahNumber = ayahNumber,
+                lastPageNumber = ayah.page
+            )
+        )
+        _uiState.update {
+            it.copy(
+                statusToast = "تم حفظ موضع التوقف: سورة ${surah.shortName} • الآية $ayahNumber (صفحة ${ayah.page})"
+            )
+        }
+    }
+
+    fun updateCurrentPageOnly(pageNumber: Int) {
+        val clamped = pageNumber.coerceIn(1, 604)
+        val pageInfo = _uiState.value.content?.pageByNumber(clamped) ?: return
+        val firstSeg = pageInfo.segments.firstOrNull() ?: return
+        val firstAyah = firstSeg.ayahs.firstOrNull()?.numberInSurah ?: 1
+        updateAutoProgress(firstSeg.surah.number, firstAyah, clamped)
+    }
+
+    private fun updateAutoProgress(surahNumber: Int, ayahNumber: Int, pageNumber: Int) {
+        persistSettings(
+            _uiState.value.settings.copy(
+                lastSurahNumber = surahNumber,
+                lastAyahNumber = ayahNumber,
+                lastPageNumber = pageNumber
+            )
+        )
     }
 
     fun closeReader() {
-        _uiState.update { it.copy(readerRoute = null) }
+        _uiState.update { it.copy(readerDest = null) }
+    }
+
+    fun setReaderMode(mode: ReaderMode) {
+        persistSettings(_uiState.value.settings.copy(readerMode = mode))
+        val cur = _uiState.value.readerDest ?: return
+        when (mode) {
+            ReaderMode.MUSHAF_PAGE -> {
+                if (cur is ReaderDestination.SurahView) {
+                    val page = _uiState.value.content?.let {
+                        assetsRepo.findAyah(it, cur.surahNumber, cur.targetAyah)?.page
+                    } ?: 1
+                    openMushafPage(page, cur.surahNumber, cur.targetAyah)
+                }
+            }
+            ReaderMode.PASSAGE_TADABBUR, ReaderMode.AYAH_BY_AYAH -> {
+                if (cur is ReaderDestination.PageView) {
+                    val pageInfo = _uiState.value.content?.pageByNumber(cur.pageNumber)
+                    val s = cur.highlightSurah ?: pageInfo?.primarySurahNumber ?: 1
+                    val a = cur.highlightAyah ?: pageInfo?.segments?.firstOrNull()?.ayahs?.firstOrNull()?.numberInSurah ?: 1
+                    openSurah(s, a)
+                }
+            }
+        }
+    }
+
+    fun setTabletPageMode(mode: TabletPageMode) {
+        persistSettings(_uiState.value.settings.copy(tabletPageMode = mode))
+    }
+
+    fun setShowSourcesVerification(show: Boolean) {
+        _uiState.update { it.copy(showSourcesVerificationSheet = show) }
+    }
+
+    fun verifyAllAssetsChecksums() {
+        val manifest = _uiState.value.content?.manifest ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isVerifyingChecksums = true) }
+            val results = LinkedHashMap<String, Boolean>()
+            val quranSha = bookRepo.computeAssetSha256("quran_uthmani.json")
+            results["quran_uthmani"] = (quranSha == manifest.quranSource.sha256)
+            for (b in manifest.books) {
+                val sha = bookRepo.computeAssetSha256(b.assetPath)
+                results[b.id] = (sha == b.sha256)
+            }
+            val allOk = results.values.all { it }
+            _uiState.update {
+                it.copy(
+                    verifiedChecksums = results,
+                    isVerifyingChecksums = false,
+                    statusToast = if (allOk) "تم التحقق من سلامة المصحف وجميع الكتب الثمانية بنجاح (SHA-256 مطابق ١٠٠٪)"
+                    else "تنبيه: تعذّر تطابق بصمة أحد الملفات."
+                )
+            }
+        }
     }
 
     fun openLecture(lectureId: String?) {
@@ -138,7 +360,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update {
             it.copy(
                 activeTab = MainTab.LECTURES,
-                readerRoute = null,
+                readerDest = null,
                 selectedScholarFilter = scholarId
             )
         }
@@ -164,14 +386,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun updateLastRead(surahNumber: Int, ayahNumber: Int) {
-        val updated = _uiState.value.settings.copy(
-            lastSurahNumber = surahNumber,
-            lastAyahNumber = ayahNumber
-        )
-        persistSettings(updated)
-    }
-
     fun setReadingTheme(theme: ReadingTheme) {
         persistSettings(_uiState.value.settings.copy(readingTheme = theme))
     }
@@ -179,11 +393,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun adjustFontSize(delta: Float) {
         val next = (_uiState.value.settings.quranFontSizeSp + delta).coerceIn(18f, 40f)
         persistSettings(_uiState.value.settings.copy(quranFontSizeSp = next))
-    }
-
-    fun toggleContinuousMode() {
-        val cur = _uiState.value.settings.mushafContinuousMode
-        persistSettings(_uiState.value.settings.copy(mushafContinuousMode = !cur))
     }
 
     fun selectReciter(reciterId: String) {
@@ -202,10 +411,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { storageRepo.saveSettings(updated) }
     }
 
-    fun isBookmarked(surahNumber: Int, ayahNumber: Int): Boolean =
-        _uiState.value.bookmarks.any { it.surahNumber == surahNumber && it.ayahNumber == ayahNumber }
-
     fun toggleBookmark(surahNumber: Int, ayahNumber: Int, label: String = "") {
+        val page = _uiState.value.content?.let { assetsRepo.findAyah(it, surahNumber, ayahNumber)?.page } ?: 1
         val current = _uiState.value.bookmarks
         val exists = current.any { it.surahNumber == surahNumber && it.ayahNumber == ayahNumber }
         val next = if (exists) {
@@ -215,6 +422,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 BookmarkItem(
                     surahNumber = surahNumber,
                     ayahNumber = ayahNumber,
+                    pageNumber = page,
                     label = label,
                     createdAtMillis = System.currentTimeMillis()
                 )
@@ -233,7 +441,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         existingId: String?,
         surahNumber: Int,
         ayahNumber: Int,
-        scholarLens: ScholarLens,
+        sourceBookId: String,
         title: String,
         content: String,
         actionPlan: String
@@ -246,7 +454,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     entry.copy(
                         surahNumber = surahNumber,
                         ayahNumber = ayahNumber,
-                        scholarLensId = scholarLens.id,
+                        sourceBookId = sourceBookId,
                         title = title.trim(),
                         content = content.trim(),
                         actionPlan = actionPlan.trim(),
@@ -260,7 +468,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     id = UUID.randomUUID().toString(),
                     surahNumber = surahNumber,
                     ayahNumber = ayahNumber,
-                    scholarLensId = scholarLens.id,
+                    sourceBookId = sourceBookId,
                     title = title.trim(),
                     content = content.trim(),
                     actionPlan = actionPlan.trim(),
@@ -309,7 +517,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         userLectures = updatedUser,
-                        statusToast = "تم حفظ الصوت محلياً للمحاضرة (يعمل بدون إنترنت)"
+                        statusToast = "تم حفظ الصوت محلياً للمحاضرة (أوفلاين)"
                     )
                 }
                 storageRepo.saveUserLectures(updatedUser)
@@ -388,15 +596,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun playLectureAudio(lecture: Lecture) {
         val path = lecture.localAudioPath ?: return
-        val scholarName = ScholarLens.fromId(lecture.scholarId).displayName
+        val scholarName = _uiState.value.content?.scholars?.firstOrNull { it.id == lecture.scholarId }?.shortName
+            ?: "محاضرة محلية"
         audioManager.playLocalLecture(lecture.id, lecture.title, scholarName, path)
     }
 
-    fun dailyAyahTadabbur() = _uiState.value.content?.let { assetsRepo.getDailyAyahTadabbur(it) }
-
-    fun findSurah(surahNumber: Int) = _uiState.value.content?.let { assetsRepo.findSurah(it, surahNumber) }
-
-    fun findAyah(surahNumber: Int, ayahNumber: Int) = _uiState.value.content?.let { assetsRepo.findAyah(it, surahNumber, ayahNumber) }
+    fun dailyAyahPair() = _uiState.value.content?.let { assetsRepo.getDailyAyah(it) }
 
     fun clearToast() {
         _uiState.update { it.copy(statusToast = null) }

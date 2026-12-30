@@ -59,3 +59,17 @@ data class JuzInfo(
     val startAyah: Int,
     val startPage: Int
 )
+
+data class PageSurahSegment(
+    val surah: Surah,
+    val startsHere: Boolean,
+    val ayahs: List<Ayah>
+)
+
+data class MushafPageInfo(
+    val pageNumber: Int,
+    val juzNumber: Int,
+    val primarySurahName: String,
+    val primarySurahNumber: Int,
+    val segments: List<PageSurahSegment>
+)

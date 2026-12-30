@@ -1,5 +1,6 @@
 package com.tadabbur.quran.ui.components
 
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -8,11 +9,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,238 +34,475 @@ import androidx.compose.ui.unit.sp
 import com.tadabbur.quran.audio.AudioMode
 import com.tadabbur.quran.audio.AudioUiState
 import com.tadabbur.quran.data.ArabicNormalizer
+import com.tadabbur.quran.model.Ayah
 import com.tadabbur.quran.model.JournalEntry
-import com.tadabbur.quran.model.ScholarLens
+import com.tadabbur.quran.model.ScholarProfile
+import com.tadabbur.quran.model.SourcesManifest
 import com.tadabbur.quran.model.Surah
-import com.tadabbur.quran.model.SurahTadabbur
+import com.tadabbur.quran.model.TadabburBookMeta
+import com.tadabbur.quran.model.TadabburPassage
 import com.tadabbur.quran.ui.theme.EditorialFontFamily
+import com.tadabbur.quran.ui.theme.QuranFontFamily
 import com.tadabbur.quran.ui.theme.TadabburColors
 
 @Composable
-fun ScholarLensChip(
-    lens: ScholarLens,
-    selected: Boolean,
-    onClick: () -> Unit,
+fun BookSelectorStrip(
+    books: List<TadabburBookMeta>,
+    selectedBookId: String,
+    onSelectBook: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val accent = TadabburColors.lensAccent(lens)
-    Surface(
-        modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
-        color = if (selected) accent else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, if (selected) accent else MaterialTheme.colorScheme.outline)
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = lens.displayName,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = lens.shortTitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (selected) Color.White.copy(alpha = 0.88f) else accent,
-                maxLines = 1
-            )
+        items(books, key = { it.id }) { book ->
+            val selected = book.id == selectedBookId
+            val accent = TadabburColors.parseHex(book.accentHex)
+            Surface(
+                modifier = Modifier.clickable { onSelectBook(book.id) },
+                shape = RoundedCornerShape(12.dp),
+                color = if (selected) accent else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, if (selected) accent else MaterialTheme.colorScheme.outline)
+            ) {
+                Text(
+                    text = book.shortTitle,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    maxLines = 1
+                )
+            }
         }
     }
 }
 
 @Composable
-fun ThreeLensTadabburCard(
-    surahTadabbur: SurahTadabbur,
-    surahShortName: String,
+fun AyahMultiBookComparisonContent(
+    surah: Surah,
+    ayah: Ayah,
+    books: List<TadabburBookMeta>,
+    selectedBookId: String,
+    comparedBooksMap: Map<String, TadabburPassage?>,
+    isComparing: Boolean,
+    isStoppedHere: Boolean,
+    isBookmarked: Boolean,
+    ayahNotes: List<JournalEntry>,
     isDark: Boolean,
-    initialLens: ScholarLens = ScholarLens.AHMED,
-    onAyahClick: ((Int) -> Unit)? = null,
+    onSelectBook: (String) -> Unit,
+    onMarkStoppedHere: () -> Unit,
+    onPlayAyah: () -> Unit,
+    onToggleBookmark: () -> Unit,
+    onAddJournal: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selectedLens by remember(surahTadabbur.surahNumber) { mutableStateOf(initialLens) }
-    val activeAccent = TadabburColors.lensAccent(selectedLens)
-    val activeSoft = TadabburColors.lensSoftBg(selectedLens, isDark)
+    val context = LocalContext.current
+    val activeBook = books.firstOrNull { it.id == selectedBookId } ?: books.firstOrNull()
+    val activeAccent = activeBook?.let { TadabburColors.parseHex(it.accentHex) } ?: TadabburColors.EmeraldPrimary
+    val passage = activeBook?.let { comparedBooksMap[it.id] }
 
-    Card(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f))
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+        // Header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Central theme
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.AutoAwesome,
-                    contentDescription = null,
-                    tint = TadabburColors.GoldDark,
-                    modifier = Modifier.size(20.dp)
-                )
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "محور سورة $surahShortName ومقصدها",
-                    style = MaterialTheme.typography.titleMedium,
+                    text = "سورة ${surah.shortName} • الآية ${ArabicNormalizer.toArabicDigits(ayah.numberInSurah)}",
+                    style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
+                Text(
+                    text = "صفحة ${ArabicNormalizer.toArabicDigits(ayah.page)} • الجزء ${ArabicNormalizer.toArabicDigits(ayah.juz)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
+            // Explicit Stop Marker Button
+            FilledTonalButton(
+                onClick = onMarkStoppedHere,
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = if (isStoppedHere) TadabburColors.GoldPrimary else MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = if (isStoppedHere) TadabburColors.EmeraldDark else MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Icon(
+                    imageVector = if (isStoppedHere) Icons.Rounded.Flag else Icons.Rounded.OutlinedFlag,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = if (isStoppedHere) "موضع توقفك" else "حفظ التوقف هنا",
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+        }
 
+        // Uthmani Verse Card
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+        ) {
             Text(
-                text = surahTadabbur.centralTheme,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurface
+                text = "${ayah.textUthmani} ﴿${ArabicNormalizer.toArabicDigits(ayah.numberInSurah)}﴾",
+                fontFamily = QuranFontFamily,
+                fontSize = 22.sp,
+                lineHeight = 40.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(14.dp)
             )
+        }
 
-            // Opening-Closing Link
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+        // Action Bar
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FilledTonalButton(
+                onClick = onPlayAyah,
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Link,
-                        contentDescription = null,
-                        tint = TadabburColors.GoldDark,
-                        modifier = Modifier.size(18.dp).padding(top = 2.dp)
-                    )
-                    Text(
-                        text = "الترابط البنيوي: ${surahTadabbur.openingClosingLink}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("تلاوة", style = MaterialTheme.typography.labelMedium)
             }
-
-            // 3 Scholar Lenses Switcher
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            FilledTonalButton(
+                onClick = onAddJournal,
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
             ) {
-                ScholarLens.entries.forEach { lens ->
-                    ScholarLensChip(
-                        lens = lens,
-                        selected = selectedLens == lens,
-                        onClick = { selectedLens = lens },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                Icon(Icons.Rounded.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("تدوين", style = MaterialTheme.typography.labelMedium)
             }
-
-            // Active Lens Content Box
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = activeSoft,
-                border = BorderStroke(1.dp, activeAccent.copy(alpha = 0.35f))
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = "${selectedLens.displayName} — ${selectedLens.shortTitle}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = activeAccent
-                    )
-                    Text(
-                        text = surahTadabbur.textForLens(selectedLens),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+            IconButton(onClick = onToggleBookmark) {
+                Icon(
+                    imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                    contentDescription = "علامة مرجعية",
+                    tint = TadabburColors.GoldDark
+                )
             }
+            IconButton(onClick = {
+                val share = buildString {
+                    appendLine("${ayah.textUthmani} ﴿${surah.shortName}: ${ayah.numberInSurah}﴾")
+                    if (passage != null && activeBook != null) {
+                        appendLine()
+                        appendLine("— من كتاب «${activeBook.title}» (${activeBook.author}):")
+                        appendLine(passage.text.take(900))
+                    }
+                }
+                context.startActivity(
+                    Intent.createChooser(
+                        Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, share)
+                        },
+                        "مشاركة الآية والتدبر"
+                    )
+                )
+            }) {
+                Icon(Icons.Rounded.Share, contentDescription = "مشاركة")
+            }
+        }
 
-            // Key Concepts
-            if (surahTadabbur.keyConcepts.isNotEmpty()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+        // 8 Authentic Books Switcher
+        Text(
+            text = "مقارنة كتب التدبر والتفسير الموثّقة (${ArabicNormalizer.toArabicDigits(books.size)} كتب أوفلاين):",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(books, key = { it.id }) { book ->
+                val sel = book.id == selectedBookId
+                val acc = TadabburColors.parseHex(book.accentHex)
+                val hasText = comparedBooksMap[book.id] != null
+                Surface(
+                    modifier = Modifier.clickable { onSelectBook(book.id) },
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (sel) acc else MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, if (sel) acc else MaterialTheme.colorScheme.outline)
                 ) {
-                    surahTadabbur.keyConcepts.take(3).forEach { concept ->
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
-                        ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = book.shortTitle,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (sel) Color.White else MaterialTheme.colorScheme.onSurface
+                        )
+                        if (!isComparing && !hasText) {
                             Text(
-                                text = "# $concept",
+                                text = "—",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                color = if (sel) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                 }
             }
+        }
 
-            // Pivotal Ayahs quick jump
-            if (surahTadabbur.pivotalAyahs.isNotEmpty() && onAyahClick != null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+        // Verbatim Book Content Box
+        if (activeBook != null) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = TadabburColors.softTint(activeAccent, isDark),
+                border = BorderStroke(1.dp, activeAccent.copy(alpha = 0.4f))
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = "آيات محورية:",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    surahTadabbur.pivotalAyahs.forEach { ayahNum ->
-                        AssistChip(
-                            onClick = { onAyahClick(ayahNum) },
-                            label = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = activeBook.title,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = activeAccent
+                            )
+                            Text(
+                                text = activeBook.author,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (passage != null && passage.endAyah > passage.startAyah) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = activeAccent.copy(alpha = 0.18f)
+                            ) {
                                 Text(
-                                    text = "آية ${ArabicNormalizer.toArabicDigits(ayahNum)}",
-                                    style = MaterialTheme.typography.labelSmall
+                                    text = "مقطع ${ArabicNormalizer.toArabicDigits(passage.startAyah)}–${ArabicNormalizer.toArabicDigits(passage.endAyah)}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = activeAccent,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
                             }
+                        }
+                    }
+
+                    HorizontalDivider(color = activeAccent.copy(alpha = 0.2f))
+
+                    if (isComparing && passage == null) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            Text("جاري قراءة النص الموثّق من الكتاب...", style = MaterialTheme.typography.bodySmall)
+                        }
+                    } else if (passage != null) {
+                        Text(
+                            text = passage.text,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
+                    } else {
+                        Text(
+                            text = "هذا الموضع غير مشمول في النسخة المنشورة من «${activeBook.shortTitle}» (مثال: بعض السور لم يشملها تفسير الشعراوي أو الآية لا تحتوي لفظاً غريباً). اختر كتاباً آخر من الشريط أعلاه مثل «تدبر وعمل» أو «السعدي» أو «ابن عاشور».",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
+        // User's Personal Journal notes on this Ayah
+        if (ayahNotes.isNotEmpty()) {
+            Text(
+                text = "وقفاتك المسجلة على هذه الآية:",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            ayahNotes.forEach { note ->
+                Card(
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+                        Text(note.title, style = MaterialTheme.typography.titleSmall)
+                        Text(note.content, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SourcesVerificationSheet(
+    manifest: SourcesManifest,
+    verifiedChecksums: Map<String, Boolean>,
+    isVerifying: Boolean,
+    onRunVerification: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.VerifiedUser,
+                    contentDescription = null,
+                    tint = TadabburColors.AhmedGreen
+                )
+                Text(
+                    text = "توثيق المصادر والتحقق من صحة النصوص",
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
+
+            Text(
+                text = "جميع النصوص القرآنية والكتب الثمانية المدمجة في هذا التطبيق منقولة حرفياً من طبعات ومستودعات مفتوحة موثّقة بدون أي تعديل أو تلخيص آلي. يمكنك فحص البصمة الرقمية SHA-256 لكل ملف على جهازك الآن ومطابقة أي سطر مع الكتاب المطبوع.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Button(
+                onClick = onRunVerification,
+                enabled = !isVerifying,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (isVerifying) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+                    Spacer(Modifier.width(8.dp))
+                    Text("جاري فحص البصمات الرقمية (SHA-256)...")
+                } else {
+                    Icon(Icons.Rounded.Verified, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("فحص سلامة المصحف وجميع الكتب الثمانية الآن")
+                }
+            }
+
+            // Quran Uthmani Card
+            val qOk = verifiedChecksums["quran_uthmani"]
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(manifest.quranSource.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        if (qOk == true) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = "مطابق", tint = TadabburColors.AhmedGreen)
+                        }
+                    }
+                    Text(
+                        text = "المصدر: ${manifest.quranSource.apiSource}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "${ArabicNormalizer.toArabicDigits(manifest.quranSource.surahCount)} سورة • ${ArabicNormalizer.toArabicDigits(manifest.quranSource.ayahCount)} آية • ${ArabicNormalizer.toArabicDigits(manifest.quranSource.pageCount)} صفحة",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "SHA-256: ${manifest.quranSource.sha256.take(24)}...",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // All 8 Books
+            manifest.books.forEach { book ->
+                val ok = verifiedChecksums[book.id]
+                val accent = TadabburColors.parseHex(book.accentHex)
+                val sizeMb = String.format("%.2f MB", book.compressedBytes / (1024.0 * 1024.0))
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f))
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = book.title,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = accent,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (ok == true) {
+                                Icon(Icons.Rounded.CheckCircle, contentDescription = "مطابق", tint = TadabburColors.AhmedGreen, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                        Text(book.author, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            text = "التغطية: ${ArabicNormalizer.toArabicDigits(book.coveredSurahs)} سورة • ${ArabicNormalizer.toArabicDigits(book.coveredAyahs)} آية • ${ArabicNormalizer.toArabicDigits(book.passageCount)} مقطع • $sizeMb",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "SHA-256: ${book.sha256.take(18)}...",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            TextButton(
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(book.sourceRepoUrl)))
+                                    }
+                                },
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                            ) {
+                                Text("المستودع المصدري", style = MaterialTheme.typography.labelSmall)
+                                Spacer(Modifier.width(3.dp))
+                                Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(13.dp))
+                            }
+                        }
                     }
                 }
             }
 
-            // Reflection Question
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Psychology,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Column {
-                        Text(
-                            text = "سؤال التدبر والتأمل الشخصي",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = surahTadabbur.reflectionQuestion,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            }
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -269,6 +511,7 @@ fun ThreeLensTadabburCard(
 fun SurahOrnamentalBanner(
     surah: Surah,
     bismillah: String,
+    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val gradient = Brush.horizontalGradient(
@@ -285,10 +528,10 @@ fun SurahOrnamentalBanner(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(if (compact) 14.dp else 20.dp))
                 .background(gradient)
-                .border(1.5.dp, TadabburColors.GoldPrimary.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
-                .padding(vertical = 16.dp, horizontal = 18.dp),
+                .border(1.3.dp, TadabburColors.GoldPrimary.copy(alpha = 0.7f), RoundedCornerShape(if (compact) 14.dp else 20.dp))
+                .padding(vertical = if (compact) 8.dp else 14.dp, horizontal = 14.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -296,28 +539,30 @@ fun SurahOrnamentalBanner(
                     text = surah.name,
                     fontFamily = EditorialFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 26.sp,
+                    fontSize = if (compact) 20.sp else 26.sp,
                     color = Color(0xFFFAF3E0),
                     textAlign = TextAlign.Center
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "${surah.revelationArabic}  •  ${ArabicNormalizer.toArabicDigits(surah.ayahCount)} آية  •  الجزء ${ArabicNormalizer.toArabicDigits(surah.startJuz)}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = TadabburColors.GoldPrimary
-                )
+                if (!compact) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "${surah.revelationArabic}  •  ${ArabicNormalizer.toArabicDigits(surah.ayahCount)} آية  •  الجزء ${ArabicNormalizer.toArabicDigits(surah.startJuz)}  •  ص ${ArabicNormalizer.toArabicDigits(surah.startPage)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = TadabburColors.GoldPrimary
+                    )
+                }
             }
         }
 
         if (surah.number != 1 && surah.number != 9) {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
             Text(
                 text = bismillah,
-                fontFamily = com.tadabbur.quran.ui.theme.QuranFontFamily,
-                fontSize = 24.sp,
+                fontFamily = QuranFontFamily,
+                fontSize = if (compact) 20.sp else 24.sp,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp)
+                modifier = Modifier.padding(horizontal = 12.dp)
             )
         }
     }
@@ -364,7 +609,6 @@ fun MiniAudioPlayerBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Play/Pause
                     IconButton(
                         onClick = onTogglePlay,
                         modifier = Modifier
@@ -452,16 +696,16 @@ fun JournalEditorDialog(
     initialSurahNumber: Int,
     initialAyahNumber: Int,
     surahName: String,
+    books: List<TadabburBookMeta>,
+    defaultBookId: String,
     existingEntry: JournalEntry? = null,
     onDismiss: () -> Unit,
-    onSave: (title: String, content: String, actionPlan: String, lens: ScholarLens) -> Unit
+    onSave: (title: String, content: String, actionPlan: String, bookId: String) -> Unit
 ) {
     var title by remember { mutableStateOf(existingEntry?.title ?: "") }
     var content by remember { mutableStateOf(existingEntry?.content ?: "") }
     var actionPlan by remember { mutableStateOf(existingEntry?.actionPlan ?: "") }
-    var lens by remember {
-        mutableStateOf(existingEntry?.let { ScholarLens.fromId(it.scholarLensId) } ?: ScholarLens.AHMED)
-    }
+    var bookId by remember { mutableStateOf(existingEntry?.sourceBookId ?: defaultBookId) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -483,17 +727,13 @@ fun JournalEditorDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text("عدسة التدبر المرتبطة:", style = MaterialTheme.typography.labelLarge)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    ScholarLens.entries.forEach { item ->
-                        ScholarLensChip(
-                            lens = item,
-                            selected = lens == item,
-                            onClick = { lens = item },
-                            modifier = Modifier.weight(1f)
+                Text("المصدر المرتبط:", style = MaterialTheme.typography.labelLarge)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(books, key = { it.id }) { b ->
+                        FilterChip(
+                            selected = bookId == b.id,
+                            onClick = { bookId = b.id },
+                            label = { Text(b.shortTitle, style = MaterialTheme.typography.labelSmall) }
                         )
                     }
                 }
@@ -507,7 +747,7 @@ fun JournalEditorDialog(
                 OutlinedTextField(
                     value = content,
                     onValueChange = { content = it },
-                    label = { Text("تأملك وتدبرك للآية...") },
+                    label = { Text("تأملك وتدبرك للآية أو المقطع...") },
                     minLines = 3,
                     maxLines = 6,
                     modifier = Modifier.fillMaxWidth()
@@ -525,7 +765,7 @@ fun JournalEditorDialog(
             Button(
                 onClick = {
                     if (title.isNotBlank() && content.isNotBlank()) {
-                        onSave(title, content, actionPlan, lens)
+                        onSave(title, content, actionPlan, bookId)
                     }
                 },
                 enabled = title.isNotBlank() && content.isNotBlank()
@@ -534,9 +774,7 @@ fun JournalEditorDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("إلغاء")
-            }
+            TextButton(onClick = onDismiss) { Text("إلغاء") }
         }
     )
 }
@@ -544,6 +782,7 @@ fun JournalEditorDialog(
 @Composable
 fun AddLectureDialog(
     surahs: List<Surah>,
+    scholars: List<ScholarProfile>,
     onDismiss: () -> Unit,
     onAdd: (
         title: String,
@@ -561,7 +800,7 @@ fun AddLectureDialog(
     var topic by remember { mutableStateOf("تدبر وتفسير") }
     var summary by remember { mutableStateOf("") }
     var externalUrl by remember { mutableStateOf("") }
-    var selectedLens by remember { mutableStateOf(ScholarLens.AHMED) }
+    var selectedScholarId by remember { mutableStateOf(scholars.firstOrNull()?.id ?: "ahmed_abdelmoneim") }
     var selectedSurahNum by remember { mutableStateOf<Int?>(null) }
     var surahMenuExpanded by remember { mutableStateOf(false) }
     var pickedAudioUri by remember { mutableStateOf<Uri?>(null) }
@@ -582,14 +821,13 @@ fun AddLectureDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text("الشيخ / المنهج:", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ScholarLens.entries.forEach { lens ->
-                        ScholarLensChip(
-                            lens = lens,
-                            selected = selectedLens == lens,
-                            onClick = { selectedLens = lens },
-                            modifier = Modifier.weight(1f)
+                Text("الشيخ / العالم:", style = MaterialTheme.typography.labelLarge)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(scholars, key = { it.id }) { sc ->
+                        FilterChip(
+                            selected = selectedScholarId == sc.id,
+                            onClick = { selectedScholarId = sc.id },
+                            label = { Text(sc.shortName, style = MaterialTheme.typography.labelSmall) }
                         )
                     }
                 }
@@ -603,7 +841,7 @@ fun AddLectureDialog(
                 OutlinedTextField(
                     value = series,
                     onValueChange = { series = it },
-                    label = { Text("اسم السلسلة (مثل: مجالس القرآن)") },
+                    label = { Text("اسم السلسلة") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -673,7 +911,7 @@ fun AddLectureDialog(
                     if (title.isNotBlank()) {
                         onAdd(
                             title,
-                            selectedLens.id,
+                            selectedScholarId,
                             series,
                             topic,
                             selectedSurahNum,
