@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Open Mushaf pages -->
+    <path
+        android:fillColor="#FAF6EE"
+        android:pathData="M28,39 C36,36 46,37 54,42 C62,37 72,36 80,39 L80,71 C72,68 62,69 54,74 C46,69 36,68 28,71 Z" />
+    <!-- Spine and gold border -->
+    <path
+        android:strokeColor="#C8A24A"
+        android:strokeWidth="2.4"
+        android:strokeLineJoin="round"
+        android:pathData="M28,39 C36,36 46,37 54,42 C62,37 72,36 80,39 L80,71 C72,68 62,69 54,74 C46,69 36,68 28,71 Z" />
+    <path
+        android:strokeColor="#C8A24A"
+        android:strokeWidth="2.0"
+        android:pathData="M54,42 L54,74" />
+    <!-- Three illuminating rays symbolizing the 3 Tadabbur lenses -->
+    <path
+        android:strokeColor="#E2BE66"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M54,32 L54,22" />
+    <path
+        android:strokeColor="#E2BE66"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M43,34 L36,26" />
+    <path
+        android:strokeColor="#E2BE66"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M65,34 L72,26" />
+    <!-- Subtle script lines on pages -->
+    <path
+        android:strokeColor="#1D5C48"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M34,48 L48,49 M34,55 L48,56 M34,62 L46,63 M60,49 L74,48 M60,56 L74,55 M62,63 L74,62" />
+</vector>
