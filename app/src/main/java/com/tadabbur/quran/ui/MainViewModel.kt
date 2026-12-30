@@ -36,7 +36,7 @@ import java.util.UUID
 enum class MainTab(val titleAr: String) {
     HOME("الرئيسية"),
     MUSHAF("المصحف"),
-    TADABBUR("المصادر والعلماء"),
+    TADABBUR("التدبر"),
     LECTURES("المحاضرات"),
     JOURNAL("دفتري")
 }
@@ -129,12 +129,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
 
-                // Load initial authentic book & daily passage asynchronously
-                val bookData = bookRepo.getBook(initialBookMeta)
+                // Load initial authentic book & daily passage asynchronously (never block Mushaf on book error)
+                val bookData = runCatching { bookRepo.getBook(initialBookMeta) }.getOrNull()
                 val (dailySurah, dailyAyah) = assetsRepo.getDailyAyah(bundle)
                 val tadabburMeta = bundle.manifest.books.firstOrNull { it.id == "tadabbur_wa_amal" } ?: initialBookMeta
-                val tadabburData = if (tadabburMeta.id == initialBookMeta.id) bookData else bookRepo.getBook(tadabburMeta)
-                val dailyText = tadabburData.passageForAyah(dailySurah.number, dailyAyah.numberInSurah)?.text
+                val tadabburData = if (tadabburMeta.id == initialBookMeta.id) {
+                    bookData
+                } else {
+                    runCatching { bookRepo.getBook(tadabburMeta) }.getOrNull()
+                }
+                val dailyText = tadabburData?.passageForAyah(dailySurah.number, dailyAyah.numberInSurah)?.text
 
                 _uiState.update {
                     it.copy(

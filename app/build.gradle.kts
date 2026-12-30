@@ -14,8 +14,8 @@ android {
         applicationId = "com.tadabbur.quran"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "2.0.0"
+        versionCode = 3
+        versionName = "2.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -62,7 +62,7 @@ android {
     }
 
     androidResources {
-        noCompress += listOf("gz")
+        noCompress += listOf("jgz")
     }
 
     packaging {
