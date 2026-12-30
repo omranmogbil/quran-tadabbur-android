@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.tadabbur.quran.audio.AudioMode
 import com.tadabbur.quran.audio.AudioUiState
 import com.tadabbur.quran.data.ArabicNormalizer
+import com.tadabbur.quran.data.BundledContent
 import com.tadabbur.quran.model.Ayah
 import com.tadabbur.quran.model.JournalEntry
 import com.tadabbur.quran.model.MethodologyStage
@@ -92,6 +93,7 @@ fun AyahMultiBookComparisonContent(
     ayahNotes: List<JournalEntry>,
     isDark: Boolean,
     tadabburFontSizeSp: Float = 16f,
+    bundledContent: BundledContent? = null,
     downloadedBookIds: Set<String> = emptySet(),
     downloadingBookId: String? = null,
     bookDownloadProgress: Float = 0f,
@@ -109,6 +111,8 @@ fun AyahMultiBookComparisonContent(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    // Default to the ready-made Integrated Methodology Tadabbur Dossier (0 = Integrated, 1 = Browse 26 Books)
+    var inspectorMode by remember { mutableIntStateOf(0) }
     val activeBook = books.firstOrNull { it.id == selectedBookId } ?: books.firstOrNull()
     var activeStage by remember(selectedBookId) {
         mutableStateOf(activeBook?.stageEnum ?: MethodologyStage.IJMALI)
@@ -236,10 +240,74 @@ fun AyahMultiBookComparisonContent(
             }
         }
 
-        // ─── منهجية د. أحمد عبد المنعم: المراحل الأربع لدراسة الآية ───
+        // ─── مفتاح التبديل: التدبر المنهجي الجاهز (الافتراضي) ← مقابل → تصفّح الكتب (٢٦ كتاباً) ───
+        val tadabburPinchMod = if (onPreviewTadabburFont != null && onCommitTadabburFont != null) {
+            Modifier.pinchToZoomFont(
+                currentFontSizeSp = tadabburFontSizeSp,
+                minSp = 12f,
+                maxSp = 32f,
+                onPreviewFontSize = onPreviewTadabburFont,
+                onCommitFontSize = onCommitTadabburFont,
+                onPinchActiveChanged = { onTadabburPinchActive?.invoke(it) }
+            )
+        } else {
+            Modifier
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = inspectorMode == 0,
+                onClick = { inspectorMode = 0 },
+                leadingIcon = {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                },
+                label = {
+                    Text(
+                        text = "التدبر المنهجي الجاهز",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                },
+                modifier = Modifier.weight(1f)
+            )
+            FilterChip(
+                selected = inspectorMode == 1,
+                onClick = { inspectorMode = 1 },
+                leadingIcon = {
+                    Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                },
+                label = {
+                    Text(
+                        text = "الكتب (${ArabicNormalizer.toArabicDigits(books.size)})",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+            )
+        }
+
+        if (inspectorMode == 0) {
+            IntegratedAyahTadabburDossier(
+                surah = surah,
+                ayah = ayah,
+                comparedBooksMap = comparedBooksMap,
+                isComparing = isComparing,
+                isDark = isDark,
+                tadabburFontSizeSp = tadabburFontSizeSp,
+                content = bundledContent,
+                onOpenFullBook = { bookId ->
+                    onSelectBook(bookId)
+                    inspectorMode = 1
+                },
+                onAddJournal = onAddJournal,
+                modifier = tadabburPinchMod
+            )
+        } else {
+        // ─── المراحل الأربع لتصفّح كتب التفسير والتدبر ───
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = "مراحل مدارسة الآية (منهج د. أحمد عبد المنعم):",
+                text = "مراحل مدارسة الآية (الإجمالي ← الأثر ← اللغة والبلاغة ← المتأخرة):",
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.primary
             )
@@ -501,6 +569,7 @@ fun AyahMultiBookComparisonContent(
                 }
             }
         }
+        } // end inspectorMode == 1
 
         // User's Personal Journal notes on this Ayah
         if (ayahNotes.isNotEmpty()) {

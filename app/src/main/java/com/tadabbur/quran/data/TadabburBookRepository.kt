@@ -37,8 +37,8 @@ class TadabburBookRepository(private val context: Context) {
     }
 
     private val mutex = Mutex()
-    // LRU-style bounded cache (keep up to 6 decompressed books in memory for snappy switching)
-    private val loadedBooks = LinkedHashMap<String, TadabburBookData>(6, 0.75f, true)
+    // LRU-style bounded cache (keep up to 10 decompressed books in memory for snappy integrated dossier & switching)
+    private val loadedBooks = LinkedHashMap<String, TadabburBookData>(10, 0.75f, true)
     // Per-surah cache for on-demand encyclopedias (key: "bookId_surahNum")
     private val surahMemCache = LinkedHashMap<String, List<TadabburPassage>>(24, 0.75f, true)
 
@@ -86,7 +86,7 @@ class TadabburBookRepository(private val context: Context) {
 
         if (decoded != null) {
             mutex.withLock {
-                if (loadedBooks.size >= 6) {
+                if (loadedBooks.size >= 10) {
                     val oldestKey = loadedBooks.keys.firstOrNull()
                     if (oldestKey != null) loadedBooks.remove(oldestKey)
                 }
@@ -210,23 +210,29 @@ class TadabburBookRepository(private val context: Context) {
         surahNumber: Int,
         ayahNumber: Int
     ): Map<String, TadabburPassage?> = withContext(Dispatchers.IO) {
-        val result = LinkedHashMap<String, TadabburPassage?>()
-        for (meta in books) {
-            if (isBookAvailableOffline(meta)) {
-                val data = getBook(meta)
-                result[meta.id] = data?.passageForAyah(surahNumber, ayahNumber)
-            } else {
-                // Check if this specific surah was already fetched on-demand
-                val diskFile = File(surahCacheDir, "${meta.id}_$surahNumber.json")
-                if (diskFile.exists() && diskFile.length() > 4) {
-                    val passages = runCatching {
-                        json.decodeFromString<List<TadabburPassage>>(diskFile.readText(Charsets.UTF_8))
-                    }.getOrNull()
-                    result[meta.id] = passages?.firstOrNull { ayahNumber in it.startAyah..it.endAyah }
-                } else {
-                    result[meta.id] = null
+        val sem = Semaphore(4)
+        val pairs = coroutineScope {
+            books.map { meta ->
+                async {
+                    sem.withPermit {
+                        val passage = if (isBookAvailableOffline(meta)) {
+                            getBook(meta)?.passageForAyah(surahNumber, ayahNumber)
+                        } else {
+                            val diskFile = File(surahCacheDir, "${meta.id}_$surahNumber.json")
+                            if (diskFile.exists() && diskFile.length() > 4) {
+                                runCatching {
+                                    json.decodeFromString<List<TadabburPassage>>(diskFile.readText(Charsets.UTF_8))
+                                }.getOrNull()?.firstOrNull { ayahNumber in it.startAyah..it.endAyah }
+                            } else null
+                        }
+                        meta.id to passage
+                    }
                 }
-            }
+            }.awaitAll()
+        }
+        val result = LinkedHashMap<String, TadabburPassage?>(pairs.size)
+        for ((id, passage) in pairs) {
+            result[id] = passage
         }
         result
     }

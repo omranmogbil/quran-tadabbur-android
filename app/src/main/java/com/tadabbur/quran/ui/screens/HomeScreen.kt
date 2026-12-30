@@ -105,7 +105,7 @@ fun HomeScreen(
                                     )
                                     val offlineCount = content.manifest.books.count { uiState.isBookOffline(it) }
                                     Text(
-                                        text = "${ArabicNormalizer.toArabicDigits(offlineCount)} كتاباً موثّقاً أوفلاين • منهج د. أحمد عبد المنعم",
+                                        text = "${ArabicNormalizer.toArabicDigits(offlineCount)} كتاباً موثّقاً أوفلاين (الأثر بالأسانيد + المفردات + التدبر)",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = TadabburColors.GoldPrimary
                                     )
@@ -120,7 +120,7 @@ fun HomeScreen(
                                 color = Color(0xFFFAF6EE)
                             )
                             Text(
-                                text = "منهج معايشة السورة (الإجمالي ← الأثر ← اللغة والبلاغة ← المعايشة والتخلّق)",
+                                text = "معينك في تدبر كل آية: المجمل • المفردات ولماذا هذه الكلمة؟ • الأثر بأسانيده • والتدبر الذاتي",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color(0xFFD5E5DF)
                             )

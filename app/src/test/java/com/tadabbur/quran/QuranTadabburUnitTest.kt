@@ -76,20 +76,20 @@ class QuranTadabburUnitTest {
     }
 
     @Test
-    fun allFourteenBundledBooksAndTwelveExpandable_validSha256AndAllFourStagesCovered() {
+    fun allSixteenBundledBooksAndTenExpandable_validSha256AndAllFourStagesCovered() {
         val dir = assetsDir()
         val manifest = json.decodeFromString<SourcesManifest>(File(dir, "sources_manifest.json").readText(Charsets.UTF_8))
         val bundled = manifest.books.filter { it.bundledOffline }
         val expandable = manifest.books.filter { !it.bundledOffline }
 
-        assertEquals(14, bundled.size)
-        assertEquals(12, expandable.size)
+        assertEquals(16, bundled.size)
+        assertEquals(10, expandable.size)
 
-        // Guarantee all 4 methodology stages from Dr. Ahmed Abdelmoneim's video have pre-bundled offline books
+        // Guarantee all 4 methodology stages have pre-bundled offline books
         for (stage in MethodologyStage.entries) {
             assertTrue(
-                "Stage $stage must have at least 2 pre-bundled offline books",
-                bundled.count { it.stageEnum == stage } >= 2
+                "Stage $stage must have at least 3 pre-bundled offline books",
+                bundled.count { it.stageEnum == stage } >= 3
             )
         }
 
@@ -114,7 +114,37 @@ class QuranTadabburUnitTest {
                 assertTrue("An-Nas 114:1 missing in ${meta.id}", nas != null && nas.text.isNotBlank())
             }
         }
-        assertEquals(14, firstSampleTexts.size)
+        assertEquals(16, firstSampleTexts.size)
+    }
+
+    @Test
+    fun atharNarrationsExtractor_parsesRealIsnadsAndSchoolsFromTabariAndIbnAbiHatim() {
+        val dir = assetsDir()
+        val tabari = GZIPInputStream(File(dir, "books/tabari.jgz").inputStream()).bufferedReader(Charsets.UTF_8).use {
+            json.decodeFromString<TadabburBookData>(it.readText())
+        }
+        val ibnAbiHatim = GZIPInputStream(File(dir, "books/ibn_abi_hatim.jgz").inputStream()).bufferedReader(Charsets.UTF_8).use {
+            json.decodeFromString<TadabburBookData>(it.readText())
+        }
+        val dhariyat1 = tabari.passageForAyah(51, 1)?.text
+        val dossier = com.tadabbur.quran.data.AtharNarrationsExtractor.extract(
+            asbabNuzulText = null,
+            tabariText = dhariyat1,
+            ibnAbiHatimText = null,
+            baghawiText = null
+        )
+        assertTrue("Expected Salaf narrations extracted from Tabari 51:1", dossier.narrations.isNotEmpty())
+        assertTrue("Expected at least one separated Isnad chain", dossier.narrations.any { it.isnadChain.isNotBlank() })
+
+        val fatiha2 = ibnAbiHatim.passageForAyah(1, 2)?.text
+        val dossier2 = com.tadabbur.quran.data.AtharNarrationsExtractor.extract(
+            asbabNuzulText = null,
+            tabariText = null,
+            ibnAbiHatimText = fatiha2,
+            baghawiText = null
+        )
+        assertTrue("Expected Salaf narrations extracted from Ibn Abi Hatim 1:2", dossier2.narrations.isNotEmpty())
+        assertTrue("Expected Meccan school (Ibn Abbas) detected on 1:2", dossier2.schoolsFound.contains(com.tadabbur.quran.data.AtharSchool.MECCAN))
     }
 
     @Test

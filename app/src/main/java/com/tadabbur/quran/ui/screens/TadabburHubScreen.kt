@@ -103,7 +103,7 @@ fun TadabburHubScreen(
                             color = TadabburColors.GoldPrimary.copy(alpha = 0.22f)
                         ) {
                             Text(
-                                text = "المرجعية المنهجية للتطبيق",
+                                text = "دليل ومنهجية تدبّر ومعايشة السور",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = TadabburColors.GoldPrimary,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -122,12 +122,12 @@ fun TadabburHubScreen(
                     }
 
                     Text(
-                        text = MethodologyCurriculum.REFERENCE_VIDEO_TITLE,
+                        text = "منهجية تدبّر ومعايشة سور القرآن الكريم",
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = Color.White
                     )
                     Text(
-                        text = MethodologyCurriculum.REFERENCE_SPEAKER,
+                        text = "مستفاد من أصول التفسير ودرس: «${MethodologyCurriculum.REFERENCE_VIDEO_TITLE}»",
                         style = MaterialTheme.typography.labelMedium,
                         color = TadabburColors.GoldPrimary
                     )
