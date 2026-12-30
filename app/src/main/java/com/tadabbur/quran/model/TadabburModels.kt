@@ -105,9 +105,14 @@ data class Lecture(
     val outline: List<LectureOutlineSegment> = emptyList(),
     val keyTakeaways: List<String> = emptyList(),
     val searchQueryUrl: String = "",
+    val youtubeType: String = "video",
+    val channelName: String = "",
     val localAudioPath: String? = null,
     val isUserAdded: Boolean = false
-)
+) {
+    val isPlaylist: Boolean
+        get() = youtubeType == "playlist" || searchQueryUrl.contains("playlist?list=")
+}
 
 @Serializable
 data class JournalEntry(

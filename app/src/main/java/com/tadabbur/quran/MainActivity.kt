@@ -73,7 +73,7 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
         }
 
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val useNavigationRail = maxWidth >= 700.dp && readerDest == null
+            val useNavigationRail = maxWidth > maxHeight && maxWidth >= 700.dp && readerDest == null
 
             Scaffold(
                 snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -189,7 +189,8 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                         viewModel.saveJournalEntry(null, s, a, bookId, title, body, action)
                                     },
                                     onSetTheme = { viewModel.setReadingTheme(it) },
-                                    onAdjustFont = { viewModel.adjustFontSize(it) }
+                                    onAdjustFont = { viewModel.adjustFontSize(it) },
+                                    onSetFontSize = { viewModel.setFontSize(it) }
                                 )
                             }
 
@@ -233,7 +234,8 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                         viewModel.saveJournalEntry(null, s, a, bookId, title, body, action)
                                     },
                                     onSetTheme = { viewModel.setReadingTheme(it) },
-                                    onAdjustFont = { viewModel.adjustFontSize(it) }
+                                    onAdjustFont = { viewModel.adjustFontSize(it) },
+                                    onSetFontSize = { viewModel.setFontSize(it) }
                                 )
                             }
 

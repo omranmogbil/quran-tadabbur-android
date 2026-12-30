@@ -109,14 +109,27 @@ class QuranTadabburUnitTest {
         val bookIds = manifest.books.map { it.id }.toSet()
         val scholarIds = scholars.map { it.id }.toSet()
 
-        assertEquals(8, scholars.size)
+        assertEquals(18, scholars.size)
         scholars.forEach { sc ->
             assertTrue("Unknown recommendedBookId ${sc.recommendedBookId}", sc.recommendedBookId in bookIds)
         }
-        assertTrue(lectures.isNotEmpty())
+        assertTrue("Expected at least 80 lectures, got ${lectures.size}", lectures.size >= 80)
+        val playlists = lectures.count { it.isPlaylist }
+        val videos = lectures.count { !it.isPlaylist }
+        assertTrue("Expected at least 50 playlists, got $playlists", playlists >= 50)
+        assertTrue("Expected at least 15 direct videos, got $videos", videos >= 15)
+
         lectures.forEach { lec ->
             assertTrue("Unknown scholar ${lec.scholarId}", lec.scholarId in scholarIds)
             lec.linkedSurahs.forEach { sn -> assertTrue(sn in 1..114) }
+            val url = lec.searchQueryUrl
+            assertTrue(
+                "Lecture ${lec.id} must link to a direct YouTube video or playlist, not search: $url",
+                !url.contains("search_query") &&
+                    (url.startsWith("https://www.youtube.com/playlist?list=") ||
+                        url.startsWith("https://www.youtube.com/watch?v="))
+            )
+            assertTrue("Lecture ${lec.id} missing channelName", lec.channelName.isNotBlank())
         }
 
         val reciter = BuiltInReciters.byId("ar.alafasy")

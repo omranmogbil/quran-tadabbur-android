@@ -44,8 +44,10 @@ import com.tadabbur.quran.model.Surah
 import com.tadabbur.quran.ui.MainUiState
 import com.tadabbur.quran.ui.components.AyahMultiBookComparisonContent
 import com.tadabbur.quran.ui.components.BookSelectorStrip
+import com.tadabbur.quran.ui.components.FontZoomIndicatorPill
 import com.tadabbur.quran.ui.components.JournalEditorDialog
 import com.tadabbur.quran.ui.components.SurahOrnamentalBanner
+import com.tadabbur.quran.ui.components.pinchToZoomFont
 import com.tadabbur.quran.ui.theme.QuranFontFamily
 import com.tadabbur.quran.ui.theme.TadabburColors
 import com.tadabbur.quran.ui.theme.toPalette
@@ -74,7 +76,8 @@ fun SurahReaderScreen(
     onToggleBookmark: (Int, Int) -> Unit,
     onSaveJournal: (surah: Int, ayah: Int, title: String, body: String, action: String, bookId: String) -> Unit,
     onSetTheme: (ReadingTheme) -> Unit,
-    onAdjustFont: (Float) -> Unit
+    onAdjustFont: (Float) -> Unit,
+    onSetFontSize: (Float) -> Unit
 ) {
     val surah = content.quran.surahs.getOrNull(surahNumber - 1) ?: return
     val relatedLectures = remember(surahNumber, uiState.allLectures) {
@@ -87,6 +90,10 @@ fun SurahReaderScreen(
 
     var showSettingsSheet by remember { mutableStateOf(false) }
     var journalTargetAyah by remember { mutableStateOf<Ayah?>(null) }
+    var liveFontSizeSp by remember(uiState.settings.quranFontSizeSp) {
+        mutableFloatStateOf(uiState.settings.quranFontSizeSp)
+    }
+    var isPinching by remember { mutableStateOf(false) }
 
     val cacheKey = "${uiState.settings.selectedReciterId}_${surah.number}"
     val isSurahCached = audioState.downloadedSurahKeys.contains(cacheKey)
@@ -114,7 +121,7 @@ fun SurahReaderScreen(
             .fillMaxSize()
             .background(palette.background)
     ) {
-        val isWideScreen = maxWidth >= 680.dp
+        val isWideScreen = maxWidth > maxHeight && maxWidth >= 680.dp
 
         Column(modifier = Modifier.fillMaxSize()) {
             // Top Reader Bar
@@ -211,8 +218,21 @@ fun SurahReaderScreen(
                 }
             }
 
-            // Main Body (Responsive Two-Pane on Tablets/Foldables if an Ayah is inspected!)
-            Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            // Main Body (Responsive Two-Pane on Landscape Tablets/Foldables + Two-Finger Pinch Zoom!)
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .pinchToZoomFont(
+                        currentFontSizeSp = liveFontSizeSp,
+                        onPreviewFontSize = { liveFontSizeSp = it },
+                        onCommitFontSize = {
+                            liveFontSizeSp = it
+                            onSetFontSize(it)
+                        },
+                        onPinchActiveChanged = { isPinching = it }
+                    )
+            ) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(if (isWideScreen && uiState.comparedAyahRef != null) 0.56f else 1f),
@@ -287,7 +307,7 @@ fun SurahReaderScreen(
                                 activeBookAuthor = activeBook?.author ?: "",
                                 activeBookAccent = activeBookAccent,
                                 palette = palette,
-                                fontSizeSp = uiState.settings.quranFontSizeSp,
+                                fontSizeSp = liveFontSizeSp,
                                 stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
                                 stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
                                 playingSurah = audioState.currentSurahNumber,
@@ -396,8 +416,8 @@ fun SurahReaderScreen(
                                     Text(
                                         text = ayah.textUthmani,
                                         fontFamily = QuranFontFamily,
-                                        fontSize = uiState.settings.quranFontSizeSp.sp,
-                                        lineHeight = (uiState.settings.quranFontSizeSp * 1.9f).sp,
+                                        fontSize = liveFontSizeSp.sp,
+                                        lineHeight = (liveFontSizeSp * 1.9f).sp,
                                         color = palette.ink
                                     )
 
@@ -500,6 +520,14 @@ fun SurahReaderScreen(
                 }
             }
         }
+
+        FontZoomIndicatorPill(
+            visible = isPinching,
+            fontSizeSp = liveFontSizeSp,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 112.dp)
+        )
 
         // Phone Bottom Sheet for Ayah Multi-Book Comparison
         val inspectedRef = uiState.comparedAyahRef

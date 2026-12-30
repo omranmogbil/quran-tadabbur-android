@@ -1,155 +1,2653 @@
 [
   {
-    "id": "series_ahmed_majalis",
+    "id": "lec_ahmed_1",
     "scholarId": "ahmed_abdelmoneim",
-    "seriesTitle": "مجالس القرآن",
-    "title": "سلسلة «مجالس القرآن» — تدبر سور القرآن بوحدتها الموضوعية",
-    "topic": "الوحدة الموضوعية والتربية",
-    "durationMinutes": 55,
-    "linkedSurahs": [1, 2, 3, 12, 18, 19, 25, 50, 57, 73, 93, 94],
-    "linkedAyahs": [{"surah": 38, "ayah": 29}, {"surah": 47, "ayah": 24}],
-    "summary": "بطاقة مرجعية لسلسلة «مجالس القرآن» المعروفة للشيخ د. أحمد عبد المنعم. يمكنك إرفاق الملفات الصوتية التي قمت بتحميلها من السلسلة لتشغيلها أوفلاين هنا، أو الانتقال للبحث عنها في يوتيوب.",
-    "outline": [],
-    "keyTakeaways": [
-      "يركّز على مقصد كل سورة وبنائها الموضوعي الكلي.",
-      "مناسب للجمع معه مع كتاب «نظم الدرر» للبقاعي و«القرآن تدبر وعمل» داخل التطبيق."
-    ],
-    "searchQueryUrl": "https://www.youtube.com/results?search_query=%D8%A3%D8%AD%D9%85%D8%AF+%D8%B9%D8%A8%D8%AF+%D8%A7%D9%84%D9%85%D9%86%D8%B9%D9%85+%D9%85%D8%AC%D8%A7%D9%84%D8%B3+%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86"
-  },
-  {
-    "id": "series_ahmed_qissa",
-    "scholarId": "ahmed_abdelmoneim",
-    "seriesTitle": "قصة وسورة",
-    "title": "سلسلة «قصة وسورة» وتدبر قصار السور",
-    "topic": "القصص القرآني والتزكية",
+    "seriesTitle": "هدى للناس",
+    "title": "حلقات برنامج هدى للناس (قائمة التشغيل الكاملة)",
+    "topic": "تفسير وتدبر السور",
     "durationMinutes": 45,
-    "linkedSurahs": [12, 18, 20, 28, 78, 87, 93, 103],
-    "linkedAyahs": [{"surah": 12, "ayah": 111}, {"surah": 18, "ayah": 10}],
-    "summary": "دليل مرجعي لسلسلة القصص القرآني وتدبر قصار السور للدكتور أحمد عبد المنعم — أرفق ملفاتك الصوتية للاستماع أوفلاين أثناء قراءة السورة.",
+    "linkedSurahs": [
+      1,
+      49,
+      50,
+      51,
+      52,
+      56,
+      60,
+      67,
+      72
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة التشغيل الكاملة لبرنامج «هدى للناس» — تبسيط القرآن وتدبر سوره ومقاطعه لهداية القلب والواقع بأسلوب تربوي عميق.",
     "outline": [],
     "keyTakeaways": [
-      "استكشاف الأبعاد النفسية والتربوية في قصص الأنبياء.",
-      "اربطها بقراءة «تفسير السعدي» على المقاطع المقابلة في التطبيق."
+      "قائمة تشغيل كاملة تضم جميع حلقات تدبر السور بالتسلسل.",
+      "التركيز على محور السورة ورسالتها العملية في الحياة."
     ],
-    "searchQueryUrl": "https://www.youtube.com/results?search_query=%D8%A3%D8%AD%D9%85%D8%AF+%D8%B9%D8%A8%D8%AF+%D8%A7%D9%84%D9%85%D9%86%D8%B9%D9%85+%D9%82%D8%B5%D8%A9+%D9%88%D8%B3%D9%88%D8%B1%D8%A9"
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLx8eSI7UgsiGA9f1ztAHoemtDlfJUd5a3",
+    "youtubeType": "playlist",
+    "channelName": "هدى للناس",
+    "isUserAdded": false
   },
   {
-    "id": "series_gamal_khawatir",
-    "scholarId": "gamal_abdelsattar",
-    "seriesTitle": "خواطر وتدبرات قرآنية",
-    "title": "سلسلة «خواطر وتدبرات قرآنية» — القرآن وواقع الحياة",
-    "topic": "القرآن والواقع والإصلاح",
+    "id": "lec_ahmed_2",
+    "scholarId": "ahmed_abdelmoneim",
+    "seriesTitle": "إنه القرآن",
+    "title": "سلسلة تفسير وتدبر سورة البقرة (قائمة كاملة)",
+    "topic": "سورة البقرة",
+    "durationMinutes": 55,
+    "linkedSurahs": [
+      2
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل متكاملة في تفسير وتدبر سورة البقرة ومقاطعها الكبرى: أصناف الناس، قصة الاستخلاف، بني إسرائيل، وبناء الأمة.",
+    "outline": [],
+    "keyTakeaways": [
+      "متابعة متسلسلة لمقاطع سورة البقرة في قائمة تشغيل واحدة.",
+      "ربط آيات السورة بمقصد الاستخلاف والهداية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLnpYU8_AiEPeQRMu7ON4GnoPBkbgwkju6",
+    "youtubeType": "playlist",
+    "channelName": "إنه القرآن",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_ahmed_3",
+    "scholarId": "ahmed_abdelmoneim",
+    "seriesTitle": "إنه القرآن",
+    "title": "سلسلة بصائر قرآنية (قائمة تشغيل)",
+    "topic": "بصائر وتدبر",
+    "durationMinutes": 35,
+    "linkedSurahs": [
+      2,
+      3,
+      18,
+      28
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل «بصائر قرآنية» في استنباط الهدايات النفسية والتربوية من آيات القرآن الكريم وتنزيلها على واقع المسلم.",
+    "outline": [],
+    "keyTakeaways": [
+      "بصائر عملية مختارة تعالج القلوب وتصحح المفاهيم.",
+      "مناسبة للمدارسة اليومية وتدوين الفوائد في دفتر التدبر."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLnpYU8_AiEPf3f9WT_iUw0q21ZsoHgBY4",
+    "youtubeType": "playlist",
+    "channelName": "إنه القرآن",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_ahmed_4",
+    "scholarId": "ahmed_abdelmoneim",
+    "seriesTitle": "إنه القرآن",
+    "title": "مساق الارتباط بالقرآن الكريم (قائمة تشغيل)",
+    "topic": "منهجية التعايش مع القرآن",
+    "durationMinutes": 50,
+    "linkedSurahs": [
+      1,
+      2,
+      73
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "مساق عملي منهجي لإصلاح علاقة القلب بالقرآن الكريم والانتقال من مجرد التلاوة السريعة إلى المعايشة والتدبر.",
+    "outline": [],
+    "keyTakeaways": [
+      "بناء ورد يومي متوازن بين التلاوة والتدبر والعمل.",
+      "تشخيص عوائق الارتباط الحقيقي بكتاب الله."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLnpYU8_AiEPdojYqbF0zQDYh3GjILvD4s",
+    "youtubeType": "playlist",
+    "channelName": "إنه القرآن",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_ahmed_5",
+    "scholarId": "ahmed_abdelmoneim",
+    "seriesTitle": "هدى للناس",
+    "title": "تفسير وتدبر سورة الفاتحة",
+    "topic": "سورة الفاتحة",
+    "durationMinutes": 41,
+    "linkedSurahs": [
+      1
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "وقفة تدبرية عميقة مع أم الكتاب سورة الفاتحة، وكيف تصوغ العبودية والهداية وطلب الصراط المستقيم في كل صلاة.",
+    "outline": [],
+    "keyTakeaways": [
+      "استحضار معاني الحمد والربوبية والرحمة في الصلاة.",
+      "إياك نعبد وإياك نستعين بوصفها محور التوحيد والاستعانة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=rxg2d7ZUNR4",
+    "youtubeType": "video",
+    "channelName": "هدى للناس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_ahmed_6",
+    "scholarId": "ahmed_abdelmoneim",
+    "seriesTitle": "إنه القرآن",
+    "title": "نحو منهجية مقترحة لمعايشة سورة من القرآن الكريم",
+    "topic": "منهجية التدبر",
+    "durationMinutes": 48,
+    "linkedSurahs": [
+      1,
+      2,
+      18
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "محاضرة تأسيسية تشرح خطوات عملية واضحة لقراءة أي سورة في المصحف وفهم وحدتها الموضوعية وربط مقاطعها.",
+    "outline": [],
+    "keyTakeaways": [
+      "البدء بقراءة السورة كاملة لاستشعار جوّها العام ومحورها.",
+      "تقسيم السورة إلى مقاطع مترابطة وتدوين الهدايات."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=FD2pnGsMEcY",
+    "youtubeType": "video",
+    "channelName": "إنه القرآن",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_ahmed_7",
+    "scholarId": "ahmed_abdelmoneim",
+    "seriesTitle": "هدى للناس",
+    "title": "تفسير وتدبر سورة الحجرات (١)",
+    "topic": "سورة الحجرات",
+    "durationMinutes": 38,
+    "linkedSurahs": [
+      49
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 49,
+        "ayah": 1
+      }
+    ],
+    "summary": "تدبر في آداب المجتمع المسلم والأدب مع الله ورسوله ﷺ وبناء العلاقات السليمة في سورة الحجرات.",
+    "outline": [],
+    "keyTakeaways": [
+      "قاعدة التثبت من الأخبار وبناء الثقة المجتمعية.",
+      "علاج آفات اللسان والظن والتجسس والغيبة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=ezcR7kL-1SY",
+    "youtubeType": "video",
+    "channelName": "هدى للناس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_ahmed_8",
+    "scholarId": "ahmed_abdelmoneim",
+    "seriesTitle": "هدى للناس",
+    "title": "تفسير وتدبر سورة ق (١): تخاطب المعرضين حتى يتوبوا",
+    "topic": "سورة ق",
     "durationMinutes": 40,
-    "linkedSurahs": [3, 8, 13, 16, 24, 31, 41, 49, 61],
-    "linkedAyahs": [{"surah": 13, "ayah": 11}, {"surah": 16, "ayah": 90}],
-    "summary": "بطاقة مرجعية لمحاضرات وخواطر الشيخ د. جمال عبد الستار حول تنزيل هدايات القرآن على واقع الأمة والأسرة وفقه الإصلاح. أرفق صوتياتك المحلية للاستماع أوفلاين.",
+    "linkedSurahs": [
+      50
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 50,
+        "ayah": 1
+      }
+    ],
+    "summary": "تدبر في مطلع سورة ق ومواجهة الغفلة وإيقاظ القلب بحقائق البعث والرقابة الإلهية.",
     "outline": [],
     "keyTakeaways": [
-      "الربط بين الآيات والسنن الإلهية في النهوض والابتلاء.",
-      "مناسب للجمع معه مع «التفسير المنير» و«خواطر الشعراوي» داخل التطبيق."
+      "سورة ق كانت من أكثر ما يخطب به النبي ﷺ على المنبر.",
+      "تحويل التفكر في الكون إلى يقظة للقلب واستعداد للآخرة."
     ],
-    "searchQueryUrl": "https://www.youtube.com/results?search_query=%D8%AC%D9%85%D8%A7%D9%84+%D8%B9%D8%A8%D8%AF+%D8%A7%D9%84%D8%B3%D8%AA%D8%A7%D8%B1+%D8%AA%D8%AF%D8%A8%D8%B1+%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86"
+    "searchQueryUrl": "https://www.youtube.com/watch?v=VGoX7TLwLRA",
+    "youtubeType": "video",
+    "channelName": "هدى للناس",
+    "isUserAdded": false
   },
   {
-    "id": "series_masari_tahleeli",
+    "id": "lec_ahmed_9",
+    "scholarId": "ahmed_abdelmoneim",
+    "seriesTitle": "هدى للناس",
+    "title": "تفسير وتدبر سورة الملك (١)",
+    "topic": "سورة الملك",
+    "durationMinutes": 43,
+    "linkedSurahs": [
+      67
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 67,
+        "ayah": 1
+      }
+    ],
+    "summary": "تدبر في سورة الملك ومقصد استحضار مُلك الله وإتقان خلقه وأثر ذلك في إحسان العمل ومراقبة الله في الغيب.",
+    "outline": [],
+    "keyTakeaways": [
+      "تبارك الذي بيده الملك: تصحيح مركزية الملك والتدبير لله.",
+      "الابتلاء في الحياة والموت لإظهار أحسن العمل."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=sR1npwSnxOU",
+    "youtubeType": "video",
+    "channelName": "هدى للناس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_gamal_1",
+    "scholarId": "gamal_abdelsattar",
+    "seriesTitle": "ساعة تدبّر",
+    "title": "سلسلة ساعة تدبّر (قائمة التشغيل الكاملة)",
+    "topic": "ساعة تدبّر",
+    "durationMinutes": 55,
+    "linkedSurahs": [
+      1,
+      2,
+      3,
+      9,
+      63
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "القائمة الرسمية لبرنامج «ساعة تدبّر» على قناة د. جمال عبد الستار — مجالس تدبرية حية في السور والآيات وربطها بحياة الأمة.",
+    "outline": [],
+    "keyTakeaways": [
+      "قائمة متجددة تضم حلقات ساعة تدبر كاملة.",
+      "الربط بين معاني السور ومشكلات الواقع وبناء الوعي."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLNGvI1u2EvtM",
+    "youtubeType": "playlist",
+    "channelName": "الأستاذ الدكتور جمال عبد الستار - القناة الرسمية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_gamal_2",
+    "scholarId": "gamal_abdelsattar",
+    "seriesTitle": "عطاءات السبع المثاني",
+    "title": "تفسير وتدبر سورة الفاتحة — الحلقات الكاملة (قائمة تشغيل)",
+    "topic": "سورة الفاتحة",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      1
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل الحلقات الكاملة لبرنامج «عطاءات السبع المثاني» في التعمق بمعاني وأسرار سورة الفاتحة آيةً آيةً.",
+    "outline": [],
+    "keyTakeaways": [
+      "تغطية متعددة الحلقات لكل آية في سورة الفاتحة.",
+      "استثمار الفاتحة في شفاء القلوب وتوجيه الحياة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL3B6wITmoWJerzgUzuRdQkF0IBIOboUmT",
+    "youtubeType": "playlist",
+    "channelName": "الأستاذ الدكتور جمال عبد الستار - القناة الرسمية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_gamal_3",
+    "scholarId": "gamal_abdelsattar",
+    "seriesTitle": "رحمات سورة البقرة",
+    "title": "سلسلة رحمات سورة البقرة (قائمة تشغيل)",
+    "topic": "سورة البقرة",
+    "durationMinutes": 42,
+    "linkedSurahs": [
+      2
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل في تدبر مقاطع سورة البقرة واستخراج وجوه الرحمة والهداية والتشريع وبناء الشخصية المؤمنة.",
+    "outline": [],
+    "keyTakeaways": [
+      "تذوق مقاصد الرحمة والتيسير في تشريعات سورة البقرة.",
+      "ربط قصص السورة بالثبات والإصلاح."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL3B6wITmoWJfeJLU8eNCDrxA2_K4DyVp0",
+    "youtubeType": "playlist",
+    "channelName": "الأستاذ الدكتور جمال عبد الستار - القناة الرسمية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_gamal_4",
+    "scholarId": "gamal_abdelsattar",
+    "seriesTitle": "قوانين قرآنية",
+    "title": "سلسلة قوانين قرآنية (قائمة تشغيل كاملة)",
+    "topic": "السنن والقوانين القرآنية",
+    "durationMinutes": 35,
+    "linkedSurahs": [
+      3,
+      8,
+      13,
+      24
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 3,
+        "ayah": 1
+      }
+    ],
+    "summary": "سلسلة رائدة تستخلص القوانين الإلهية الثابتة في القرآن: قانون المعرفة، البصائر، العدل، التغيير، وشكر النعم.",
+    "outline": [],
+    "keyTakeaways": [
+      "فهم السنن القرآنية الحاكمة لصعود الأمم وهبوطها.",
+      "قائمة تشغيل كاملة لكل قوانين السلسلة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL3B6wITmoWJdMeM3KhSGsp0EI9kz8tLT4",
+    "youtubeType": "playlist",
+    "channelName": "الأستاذ الدكتور جمال عبد الستار - القناة الرسمية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_gamal_5",
+    "scholarId": "gamal_abdelsattar",
+    "seriesTitle": "فليدبروا آياته",
+    "title": "سلسلة فليدبروا آياته (قائمة تشغيل)",
+    "topic": "تدبر الآيات",
+    "durationMinutes": 30,
+    "linkedSurahs": [
+      38,
+      47,
+      18
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 38,
+        "ayah": 1
+      }
+    ],
+    "summary": "سلسلة تدبرية من القناة الرسمية تقف مع آيات محورية في المصحف لتنزيل هداياتها على القلب والسلوك.",
+    "outline": [],
+    "keyTakeaways": [
+      "وقفات مركزة مع آيات مفتاحية في التزكية والعمل.",
+      "إحياء عادة الوقوف عند الآيات وتكرارها."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL3B6wITmoWJcQwTZSjQEH8uHSfkOe-FZh",
+    "youtubeType": "playlist",
+    "channelName": "الأستاذ الدكتور جمال عبد الستار - القناة الرسمية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_gamal_6",
+    "scholarId": "gamal_abdelsattar",
+    "seriesTitle": "قصص القرآن",
+    "title": "سلسلة قصص القرآن (قائمة تشغيل)",
+    "topic": "القصص القرآني",
+    "durationMinutes": 35,
+    "linkedSurahs": [
+      12,
+      18,
+      20,
+      28
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 12,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل تتناول قصص الأنبياء والصالحين في القرآن لاستخلاص دروس الدعوة والصبر والثبات.",
+    "outline": [],
+    "keyTakeaways": [
+      "القصة القرآنية منهج تربوي وواقعي لا مجرد حكاية تاريخية.",
+      "استلهام سنن الفرج بعد الشدة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL3B6wITmoWJfJoAx8glo_vhWP1IiSw382",
+    "youtubeType": "playlist",
+    "channelName": "الأستاذ الدكتور جمال عبد الستار - القناة الرسمية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_gamal_7",
+    "scholarId": "gamal_abdelsattar",
+    "seriesTitle": "عطاءات قرآنية",
+    "title": "سلسلة عطاءات قرآنية (قائمة تشغيل)",
+    "topic": "هدايات قرآنية",
+    "durationMinutes": 30,
+    "linkedSurahs": [
+      2,
+      3,
+      17,
+      31
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "سلسلة تأملات في العطاءات الإيمانية والتربوية للقرآن الكريم وبعث الأمل والفاعلية.",
+    "outline": [],
+    "keyTakeaways": [
+      "ربط التدبر ببناء الأسرة والعمل النافع.",
+      "بعث روح الأمل والثقة بوعد الله."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL3B6wITmoWJdP_hsmXG3IMmXZqHFm7lRe",
+    "youtubeType": "playlist",
+    "channelName": "الأستاذ الدكتور جمال عبد الستار - القناة الرسمية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_gamal_8",
+    "scholarId": "gamal_abdelsattar",
+    "seriesTitle": "ساعة تدبّر",
+    "title": "ساعة تدبر (١) — سورة الفاتحة",
+    "topic": "سورة الفاتحة",
+    "durationMinutes": 52,
+    "linkedSurahs": [
+      1
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "اللقاء الافتتاحي لسلسلة «ساعة تدبر» في رحاب سورة الفاتحة وبيان كيف تفتتح أبواب الفهم للقرآن كله.",
+    "outline": [],
+    "keyTakeaways": [
+      "الفاتحة مفتاح تدبر المصحف بأسره.",
+      "تحقيق العبودية الخالصة والهداية اليومية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=jfIt98JbbLc",
+    "youtubeType": "video",
+    "channelName": "الأستاذ الدكتور جمال عبد الستار - القناة الرسمية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_gamal_9",
+    "scholarId": "gamal_abdelsattar",
+    "seriesTitle": "بودكاست تفسير",
+    "title": "الحلقة ١: العودة إلى القرآن",
+    "topic": "منهجية التدبر",
+    "durationMinutes": 58,
+    "linkedSurahs": [
+      2,
+      17,
+      25
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "حوار معمّق في بودكاست تفسير حول كيفية العودة الحقيقية إلى القرآن تدبراً وتطبيقاً وإصلاحاً للواقع.",
+    "outline": [],
+    "keyTakeaways": [
+      "الفرق بين هجر التلاوة وهجر التدبر والعمل.",
+      "خطوات عملية لإحياء علاقة الفرد والأسرة بالقرآن."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=906aut5PKxo",
+    "youtubeType": "video",
+    "channelName": "‏بودكاست تفسير",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_masari_1",
     "scholarId": "muhammad_almasari",
-    "seriesTitle": "التفسير التحليلي والمفاهيم القرآنية",
-    "title": "محاضرات في التفسير التحليلي وتحرير المفاهيم القرآنية",
-    "topic": "التحقيق اللغوي والمفهومي",
-    "durationMinutes": 60,
-    "linkedSurahs": [2, 3, 4, 5, 6, 42, 49, 55, 57, 112],
-    "linkedAyahs": [{"surah": 4, "ayah": 58}, {"surah": 42, "ayah": 38}],
-    "summary": "بطاقة مرجعية لمحاضرات الشيخ د. محمد عبد الله المسعري في التحقيق اللغوي والمفهومي والعقلي للقرآن. يوصى بقرنها داخل التطبيق بكتاب «التحرير والتنوير» للطاهر بن عاشور.",
+    "seriesTitle": "التحقيق المنهجي",
+    "title": "في ردّ المتشابه إلى المحكم",
+    "topic": "أصول فهم القرآن",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      3
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 3,
+        "ayah": 7
+      }
+    ],
+    "summary": "تحليل منهجي لآية سورة آل عمران في المحكم والمتشابه، وقاعدة ردّ المتشابهات إلى المحكمات والجمع بين النصوص دون اجتزاء.",
     "outline": [],
     "keyTakeaways": [
-      "تحرير دلالات الألفاظ والمصطلحات الشرعية والسياسية في السياق الكلي.",
-      "يتكامل مع «التحرير والتنوير» و«السراج في غريب القرآن» المدمجين أوفلاين."
+      "تطبيق قاعدة تفسير القرآن بالقرآن ورد المتشابه إلى المحكم.",
+      "ضبط دلالة الألفاظ بالسياق الكلي واللسان العربي."
     ],
-    "searchQueryUrl": "https://www.youtube.com/results?search_query=%D9%85%D8%AD%D9%85%D8%AF+%D8%A7%D9%84%D9%85%D8%B3%D8%B9%D8%B1%D9%8A+%D8%AA%D9%81%D8%B3%D9%8A%D8%B1+%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86"
+    "searchQueryUrl": "https://www.youtube.com/watch?v=749oAAHCCj4",
+    "youtubeType": "video",
+    "channelName": "حجازيات",
+    "isUserAdded": false
   },
   {
-    "id": "series_samarrai_lamasat",
+    "id": "lec_masari_2",
+    "scholarId": "muhammad_almasari",
+    "seriesTitle": "تحرير المفاهيم",
+    "title": "معنى «يقرأون القرآن لا يجاوز تراقيهم»",
+    "topic": "وعي القراءة والتدبر",
+    "durationMinutes": 35,
+    "linkedSurahs": [
+      47,
+      4
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 47,
+        "ayah": 24
+      }
+    ],
+    "summary": "تحقيق لغوي ومفهومي عميق في الفرق بين القراءة اللسانية السطحية وبين وصول معاني القرآن إلى القلب والعقل والعمل.",
+    "outline": [],
+    "keyTakeaways": [
+      "خطورة التلاوة المنفصلة عن الفقه والتدبر.",
+      "ربط الفهم السليم للقرآن بالإنصاف والعلم."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=maz7T2uL-c8",
+    "youtubeType": "video",
+    "channelName": "التجديد الإسلامي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_masari_3",
+    "scholarId": "muhammad_almasari",
+    "seriesTitle": "أصول الاستدلال",
+    "title": "الاحتكام إلى الوحي المنزّل وخطورة تقديم أقوال الرجال عليه",
+    "topic": "مرجعية القرآن",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      4,
+      5,
+      6
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 4,
+        "ayah": 59
+      }
+    ],
+    "summary": "مناقشة أصولية لمركزية الوحي القرآني في الاستدلال والتمييز بين النص المعصوم والاجتهاد البشري القابل للمراجعة.",
+    "outline": [],
+    "keyTakeaways": [
+      "مركزية القرآن المهيمن في وزن الأقوال والآراء.",
+      "التحرير المنهجي للمفاهيم الشرعية في ضوء النص."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=mdYYnjOgSGI",
+    "youtubeType": "video",
+    "channelName": "قناة التجديد AL Tajdeed Media",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_masari_4",
+    "scholarId": "muhammad_almasari",
+    "seriesTitle": "البرهان العقلي",
+    "title": "محبة الله وفهم مسألة الشر والابتلاء في ضوء القرآن",
+    "topic": "العقيدة والبرهان",
+    "durationMinutes": 42,
+    "linkedSurahs": [
+      2,
+      3,
+      21
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 31
+      }
+    ],
+    "summary": "معالجة عقلية وبرهانية لمفهوم محبة الله وحكمة الابتلاء والشر في الكون انطلاقاً من الخطاب القرآني المحكم.",
+    "outline": [],
+    "keyTakeaways": [
+      "البرهان العقلي القرآني في معالجة التساؤلات الوجودية.",
+      "فهم الحكمة الإلهية من الابتلاء والاختيار."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=ujA425IbvYQ",
+    "youtubeType": "video",
+    "channelName": "التجديد الإسلامي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_masari_5",
+    "scholarId": "muhammad_almasari",
+    "seriesTitle": "مسائل فكرية وعقدية",
+    "title": "سلسلة مسائل فكرية وعقدية ومنهجية (قائمة تشغيل)",
+    "topic": "تحرير المفاهيم",
+    "durationMinutes": 50,
+    "linkedSurahs": [
+      2,
+      3,
+      4,
+      6
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل تضم حوارات ومحاضرات تحليلية في المسائل الفكرية والعقدية وتحرير المصطلحات الشرعية.",
+    "outline": [],
+    "keyTakeaways": [
+      "قائمة تشغيل متعددة الحلقات في المنهج التحليلي والمفهومي.",
+      "مقارنات لغوية ومنطقية دقيقة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLM8b77DOI2JKsBHc39nRbRdjWpXvBDhog",
+    "youtubeType": "playlist",
+    "channelName": "التجديد الإسلامي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sabt_1",
+    "scholarId": "khalid_alsabt",
+    "seriesTitle": "مجالس في تدبر القرآن",
+    "title": "مجالس في تدبر سورة البقرة (قائمة تشغيل كاملة)",
+    "topic": "سورة البقرة",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      2
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "سلسلة مجالس تدبرية موسعة وموثقة في سورة البقرة للشيخ أ.د. خالد السبت تتناول مقاطع السورة وهداياتها آيةً آيةً.",
+    "outline": [],
+    "keyTakeaways": [
+      "واحدة من أوسع سلاسل التدبر المنهجي لسورة البقرة.",
+      "استخراج فوائد وهدايات عملية من كل مقطع."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLK_cCCWt7EwT2Vre56VwbICDzJtuAra5K",
+    "youtubeType": "playlist",
+    "channelName": "أعضاء تدارس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sabt_2",
+    "scholarId": "khalid_alsabt",
+    "seriesTitle": "مجالس في تدبر القرآن",
+    "title": "مجالس في تدبر سورة آل عمران (قائمة تشغيل كاملة)",
+    "topic": "سورة آل عمران",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      3
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 3,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل كاملة لمجالس تدبر سورة آل عمران: الثبات على الحق، غزوة أحد، وأوصاف أولي الألباب.",
+    "outline": [],
+    "keyTakeaways": [
+      "تغطية منهجية متسلسلة لسورة آل عمران.",
+      "الجمع بين التفسير المحرر والهداية التربوية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLK_cCCWt7EwTNf5GJT_ufEnWR265N-wCv",
+    "youtubeType": "playlist",
+    "channelName": "أعضاء تدارس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sabt_3",
+    "scholarId": "khalid_alsabt",
+    "seriesTitle": "مجالس في تدبر القرآن",
+    "title": "مجالس في تدبر سورة النساء (قائمة تشغيل كاملة)",
+    "topic": "سورة النساء",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      4
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 4,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل كاملة لمجالس تدبر سورة النساء في أحكام الأسرة والعدل ورعاية المستضعفين وحقوق المجتمع.",
+    "outline": [],
+    "keyTakeaways": [
+      "استيعاب مقاصد العدل والرحمة في تشريعات سورة النساء.",
+      "تأملات عملية في بناء الأسرة المسلمة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLK_cCCWt7EwTtQNC0qUw6SdUnfxv2K0Ts",
+    "youtubeType": "playlist",
+    "channelName": "أعضاء تدارس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sabt_4",
+    "scholarId": "khalid_alsabt",
+    "seriesTitle": "مجالس في تدبر القرآن",
+    "title": "مجالس في تدبر سورة يوسف (قائمة تشغيل كاملة)",
+    "topic": "سورة يوسف",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      12
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 12,
+        "ayah": 1
+      }
+    ],
+    "summary": "سلسلة تدبرية ماتعة في أحسن القصص سورة يوسف، تستخرج السنن الإلهية في الابتلاء والعفة والتمكين.",
+    "outline": [],
+    "keyTakeaways": [
+      "تتبع الفوائد التربوية والنفسية في كل مشهد من القصة.",
+      "قائمة تشغيل كاملة لكل مجالس السورة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLK_cCCWt7EwS1xSqytaYdaAL4LP4RVexL",
+    "youtubeType": "playlist",
+    "channelName": "أعضاء تدارس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sabt_5",
+    "scholarId": "khalid_alsabt",
+    "seriesTitle": "تأملات في السور",
+    "title": "تأملات في سورة النور (قائمة تشغيل)",
+    "topic": "سورة النور",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      24
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 24,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل مخصصة لتدبر سورة النور وآداب الاستئذان وحفظ الأعراض وآية النور العظيمة.",
+    "outline": [],
+    "keyTakeaways": [
+      "فقه بناء المجتمع الطاهر وصيانة البيوت.",
+      "وقفات تدبرية مع مثل نور الله في قلب المؤمن."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLK_cCCWt7EwRJu05bImpqlSLMLQQ0kpcn",
+    "youtubeType": "playlist",
+    "channelName": "أعضاء تدارس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sabt_6",
+    "scholarId": "khalid_alsabt",
+    "seriesTitle": "تأملات في السور",
+    "title": "تأملات في سورة الأحزاب (قائمة تشغيل)",
+    "topic": "سورة الأحزاب",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      33
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 33,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل في تدبر سورة الأحزاب ودروس الثبات عند الشدائد ومكانة النبي ﷺ وآداب بيت النبوة.",
+    "outline": [],
+    "keyTakeaways": [
+      "استلهام الثبات واليقين في مواقف الشدة.",
+      "دروس في القيادة والصدق مع الله."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLK_cCCWt7EwQmSiXx3XTTOwwscP5AxaXK",
+    "youtubeType": "playlist",
+    "channelName": "أعضاء تدارس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sabt_7",
+    "scholarId": "khalid_alsabt",
+    "seriesTitle": "تأملات في السور",
+    "title": "تأملات في سورة الحشر (قائمة تشغيل)",
+    "topic": "سورة الحشر",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      59
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 59,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل في تدبر سورة الحشر: الإخاء بين المهاجرين والأنصار، تقوى الله، وخواتيم السورة بأسماء الله الحسنى.",
+    "outline": [],
+    "keyTakeaways": [
+      "تدبر آية ﴿لو أنزلنا هذا القرآن على جبل﴾.",
+      "التعبد بأسماء الله الحسنى في خواتيم السورة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLK_cCCWt7EwSMGUTVnj-3AnJugDSM-saa",
+    "youtubeType": "playlist",
+    "channelName": "أعضاء تدارس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sabt_8",
+    "scholarId": "khalid_alsabt",
+    "seriesTitle": "شرح المصباح المنير",
+    "title": "تفسير السور من الأنفال إلى فاطر — شرح المصباح المنير (قائمة كاملة)",
+    "topic": "تفسير شامل للسور",
+    "durationMinutes": 55,
+    "linkedSurahs": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      17,
+      18,
+      19,
+      20,
+      24,
+      25,
+      28,
+      31,
+      33,
+      35
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 8,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل ضخمة تغطي تفسير وتدبر السور من الأنفال إلى فاطر عبر شرح مختصر تفسير ابن كثير «المصباح المنير».",
+    "outline": [],
+    "keyTakeaways": [
+      "تغطية شاملة لنحو ٢٨ سورة متتالية في قائمة واحدة.",
+      "الجمع بين المأثور الصحيح والاستنباط التدبري."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLK_cCCWt7EwQrr5UA7-42c_PD-Q--OJmc",
+    "youtubeType": "playlist",
+    "channelName": "أعضاء تدارس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sabt_9",
+    "scholarId": "khalid_alsabt",
+    "seriesTitle": "شرح المصباح المنير",
+    "title": "تفسير سور جزء تبارك (الجزء ٢٩) — قائمة كاملة",
+    "topic": "جزء تبارك",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 67,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل كاملة لشرح وتدبر جميع سور جزء تبارك من سورة الملك حتى سورة المرسلات.",
+    "outline": [],
+    "keyTakeaways": [
+      "تفسير ميسّر وموثق لكامل سور الجزء التاسع والعشرين.",
+      "مناسب للحفاظ والمتدبرين لسور قيام الليل."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLK_cCCWt7EwR9qvTYq-wb2EMGFzFukOc6",
+    "youtubeType": "playlist",
+    "channelName": "أعضاء تدارس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sabt_10",
+    "scholarId": "khalid_alsabt",
+    "seriesTitle": "شرح المصباح المنير",
+    "title": "تفسير سور جزء عم (الجزء ٣٠) — قائمة كاملة",
+    "topic": "جزء عم",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      78,
+      79,
+      80,
+      81,
+      82,
+      87,
+      89,
+      93,
+      94,
+      103,
+      112,
+      113,
+      114
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 78,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل كاملة لتفسير وتدبر جميع سور جزء عم من سورة النبأ حتى سورة الناس.",
+    "outline": [],
+    "keyTakeaways": [
+      "تغطية شاملة لأكثر السور قراءةً في الصلوات اليومية.",
+      "تحرير دقيق لغريب الألفاظ وهدايات قصار السور."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLK_cCCWt7EwRHG6w75swm1wyBpveOtTEA",
+    "youtubeType": "playlist",
+    "channelName": "أعضاء تدارس",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_nabulsi_1",
+    "scholarId": "ratib_alnabulsi",
+    "seriesTitle": "تفسير القرآن الكريم كاملاً",
+    "title": "تفسير القرآن الكريم كاملاً بالترتيب (القائمة الشاملة)",
+    "topic": "تفسير كامل للمصحف",
+    "durationMinutes": 55,
+    "linkedSurahs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة التشغيل الشاملة لتفسير القرآن الكريم كاملاً بالترتيب للدكتور محمد راتب النابلسي — رحلة تربوية وإيمانية عبر كامل المصحف.",
+    "outline": [],
+    "keyTakeaways": [
+      "تغطية شاملة متسلسلة لسور القرآن الكريم بالترتيب.",
+      "ربط الآيات بالسنن الكونية والتزكية العملية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLV68oZLEBxKAgT2pLmzRXnDVHwpHnI4BO",
+    "youtubeType": "playlist",
+    "channelName": "Tareq Amro",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_nabulsi_2",
+    "scholarId": "ratib_alnabulsi",
+    "seriesTitle": "تفسير القرآن الكريم",
+    "title": "تفسير سور الإسراء والكهف ومريم وطه والأنبياء والحج والمؤمنون والنور والفرقان",
+    "topic": "تفسير السور",
+    "durationMinutes": 50,
+    "linkedSurahs": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 17,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل كاملة لتفسير وتدبر تسع سور محورية من الإسراء إلى الفرقان بأسلوب تربوي مؤثر.",
+    "outline": [],
+    "keyTakeaways": [
+      "تغطية كاملة لسورة الكهف ومريم والنور والفرقان وغيرها.",
+      "استخلاص قوانين الهداية والثبات والتربية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLV68oZLEBxKA8l25teOU1XDsGPAWQowud",
+    "youtubeType": "playlist",
+    "channelName": "Tareq Amro",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_nabulsi_3",
+    "scholarId": "ratib_alnabulsi",
+    "seriesTitle": "تفسير القرآن الكريم",
+    "title": "تفسير سور يونس وهود ويوسف والرعد وإبراهيم والحجر والنحل",
+    "topic": "قصص الأنبياء والتدبر",
+    "durationMinutes": 50,
+    "linkedSurahs": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 10,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل متكاملة في تفسير وتدبر سور الأنبياء والنعم والسنن من يونس إلى النحل.",
+    "outline": [],
+    "keyTakeaways": [
+      "تدبر معمق لسور يونس وهود ويوسف وإبراهيم والنحل.",
+      "ربط النعم الكونية بالشكر والعبودية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLV68oZLEBxKDrje6bPfvFvhH0g20RDWQT",
+    "youtubeType": "playlist",
+    "channelName": "Tareq Amro",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_nabulsi_4",
+    "scholarId": "ratib_alnabulsi",
+    "seriesTitle": "تفسير القرآن الكريم",
+    "title": "تفسير جزء تبارك كاملاً (قائمة تشغيل)",
+    "topic": "جزء تبارك",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 67,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل كاملة لتفسير وتدبر سور الجزء التاسع والعشرين (جزء تبارك).",
+    "outline": [],
+    "keyTakeaways": [
+      "شرح تربوي ميسر لسور الملك والقلم والمزمل والإنسان.",
+      "تطبيقات عملية لقيام الليل وتزكية النفس."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLV68oZLEBxKAQmwzOjsRoaYMkFxP2Wc56",
+    "youtubeType": "playlist",
+    "channelName": "Tareq Amro",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_nabulsi_5",
+    "scholarId": "ratib_alnabulsi",
+    "seriesTitle": "تفسير القرآن الكريم",
+    "title": "تفسير جزء عم كاملاً (قائمة تشغيل)",
+    "topic": "جزء عم",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      78,
+      87,
+      89,
+      93,
+      94,
+      96,
+      103,
+      112,
+      113,
+      114
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 78,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل كاملة لتفسير وتدبر قصار السور في جزء عم بأسلوب د. راتب النابلسي.",
+    "outline": [],
+    "keyTakeaways": [
+      "تذوق معاني السور التي نرددها يومياً في صلاتنا.",
+      "ربط الآيات باليقين والاستقامة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLV68oZLEBxKAuAswydQ0OBQm8fsb-isDI",
+    "youtubeType": "playlist",
+    "channelName": "Tareq Amro",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_shaarawi_1",
+    "scholarId": "shaarawi",
+    "seriesTitle": "خواطر الشعراوي",
+    "title": "تفسير القرآن الكريم — القائمة الرسمية الكاملة",
+    "topic": "تفسير شامل للمصحف",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      12,
+      18,
+      36
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة التشغيل الرسمية لخواطر الشيخ محمد متولي الشعراوي في تفسير القرآن الكريم من القناة الرسمية لفضيلته.",
+    "outline": [],
+    "keyTakeaways": [
+      "أشهر سلسلة مرئية في خواطر تفسير القرآن الكريم.",
+      "لفتات لغوية وإيمانية عميقة تقرّب المعنى للقلب."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLjdstnTfkW8hJMrQjWKr6778sh9wb11oU",
+    "youtubeType": "playlist",
+    "channelName": "القناة الرسمية لفضيلة الشيخ محمد متولي الشعراوي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_shaarawi_2",
+    "scholarId": "shaarawi",
+    "seriesTitle": "خواطر الشعراوي",
+    "title": "تفسير سورة الفاتحة (قائمة تشغيل)",
+    "topic": "سورة الفاتحة",
+    "durationMinutes": 35,
+    "linkedSurahs": [
+      1
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل مخصصة لخواطر الشيخ الشعراوي في تفسير سورة الفاتحة وأسرار البسملة والحمد والعبودية.",
+    "outline": [],
+    "keyTakeaways": [
+      "وقفات بديعة مع أسرار لغة الفاتحة ومقاصدها.",
+      "متعددة المقاطع من القناة الرسمية للشيخ."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLjdstnTfkW8jrPsU_6C0sksEKBP8sLN6u",
+    "youtubeType": "playlist",
+    "channelName": "القناة الرسمية لفضيلة الشيخ محمد متولي الشعراوي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_shaarawi_3",
+    "scholarId": "shaarawi",
+    "seriesTitle": "خواطر الشعراوي",
+    "title": "تفسير سورة البقرة (قائمة تشغيل)",
+    "topic": "سورة البقرة",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      2
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل لخواطر الشيخ الشعراوي في تفسير سورة البقرة وآياتها العظام كآية الكرسي وخواتيم البقرة.",
+    "outline": [],
+    "keyTakeaways": [
+      "شرح حيّ لآيات الإيمان والتشريع والقصص في البقرة.",
+      "تقريب المعاني بأمثلة حسية واضحة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLjdstnTfkW8jI9qM-R_Nnb8oWGDzGu-PF",
+    "youtubeType": "playlist",
+    "channelName": "القناة الرسمية لفضيلة الشيخ محمد متولي الشعراوي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_shaarawi_4",
+    "scholarId": "shaarawi",
+    "seriesTitle": "خواطر الشعراوي",
+    "title": "تفسير قصار السور — جزء عم (قائمة تشغيل)",
+    "topic": "جزء عم",
+    "durationMinutes": 35,
+    "linkedSurahs": [
+      78,
+      93,
+      94,
+      103,
+      108,
+      112,
+      113,
+      114
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 78,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل من القناة الرسمية لخواطر الشيخ الشعراوي في تفسير وتدبر قصار السور.",
+    "outline": [],
+    "keyTakeaways": [
+      "إضاءات إيمانية رائعة على قصار السور.",
+      "تعين على الخشوع في الصلاة اليومية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLjdstnTfkW8gJ2f8TkQ7rD--a0sYtwIGA",
+    "youtubeType": "playlist",
+    "channelName": "القناة الرسمية لفضيلة الشيخ محمد متولي الشعراوي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_shaarawi_5",
+    "scholarId": "shaarawi",
+    "seriesTitle": "خواطر الشعراوي",
+    "title": "القصص القرآني في خواطر الشعراوي (قائمة تشغيل)",
+    "topic": "القصص القرآني",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      12,
+      18,
+      20,
+      27,
+      28
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 12,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل تجمع خواطر الشيخ الشعراوي في قصص الأنبياء والقصص القرآني واستخراج العبر منها.",
+    "outline": [],
+    "keyTakeaways": [
+      "تحليل بديع للمواقف الحوارية في القصص القرآني.",
+      "ربط القصة بالإيمان وحسن التوكل."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLjdstnTfkW8jgMWeInw8Qg6d4SY9Qvd8U",
+    "youtubeType": "playlist",
+    "channelName": "القناة الرسمية لفضيلة الشيخ محمد متولي الشعراوي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_samarrai_1",
     "scholarId": "fadil_alsamarrai",
     "seriesTitle": "لمسات بيانية",
-    "title": "سلسلة «لمسات بيانية» — أسرار التعبير والاختيار اللفظي في القرآن",
-    "topic": "البيان والإعجاز اللغوي",
-    "durationMinutes": 50,
-    "linkedSurahs": [1, 2, 12, 18, 27, 36, 55, 93, 94, 112, 114],
-    "linkedAyahs": [{"surah": 1, "ayah": 5}, {"surah": 94, "ayah": 5}],
-    "summary": "أشهر سلسلة معاصرة للأستاذ الدكتور فاضل صالح السامرائي في أسرار النظم والتعبير القرآني والفروق الدقيقة بين الألفاظ والمتشابهات.",
-    "outline": [],
-    "keyTakeaways": [
-      "تحليل بلاغي ولغوي دقيق لأدق الفروق بين الآيات المتشابهة.",
-      "يتكامل بشدة مع «التحرير والتنوير» لابن عاشور و«نظم الدرر» للبقاعي."
-    ],
-    "searchQueryUrl": "https://www.youtube.com/results?search_query=%D9%81%D8%A7%D8%B6%D9%84+%D8%A7%D9%84%D8%B3%D8%A7%D9%85%D8%B1%D8%A7%D8%A6%D9%8A+%D9%84%D9%85%D8%B3%D8%A7%D8%AA+%D8%A8%D9%8A%D8%A7%D9%86%D9%8A%D8%A9"
-  },
-  {
-    "id": "series_khalidi_mafateeh",
-    "scholarId": "salah_alkhalidi",
-    "seriesTitle": "مفاتيح للتعامل مع القرآن",
-    "title": "سلسلة «مفاتيح للتعامل مع القرآن» والقصص القرآني",
-    "topic": "منهجية التدبر والقصص",
-    "durationMinutes": 48,
-    "linkedSurahs": [7, 11, 12, 18, 20, 26, 28],
-    "linkedAyahs": [{"surah": 11, "ayah": 120}, {"surah": 38, "ayah": 29}],
-    "summary": "مرجع لمحاضرات وكتب د. صلاح عبد الفتاح الخالدي (رحمه الله) في أصول التدبر والتفسير الموضوعي وتحليل القصص القرآني.",
-    "outline": [],
-    "keyTakeaways": [
-      "تأصيل عملي لخطوات المعايشة الحية للآيات والمقاطع.",
-      "اربطها بكتاب «القرآن تدبر وعمل» المدمج كاملاً أوفلاين في التطبيق."
-    ],
-    "searchQueryUrl": "https://www.youtube.com/results?search_query=%D8%B5%D9%84%D8%A7%D8%AD+%D8%A7%D9%84%D8%AE%D8%A7%D9%84%D8%AF%D9%8A+%D8%AA%D8%AF%D8%A8%D8%B1+%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86"
-  },
-  {
-    "id": "series_ghazali_mawdooee",
-    "scholarId": "mohammed_alghazali",
-    "seriesTitle": "نحو تفسير موضوعي لسور القرآن",
-    "title": "مشروع التفسير الموضوعي لسور القرآن الـ ١١٤ — الشيخ محمد الغزالي",
-    "topic": "التفسير الموضوعي والحضاري",
+    "title": "سلسلة لمسات بيانية — الحلقات الكاملة (قائمة تشغيل)",
+    "topic": "التدبر البياني واللغوي",
     "durationMinutes": 45,
-    "linkedSurahs": [1, 2, 3, 4, 5, 6, 7, 17, 23, 25, 49, 103],
-    "linkedAyahs": [{"surah": 17, "ayah": 9}, {"surah": 2, "ayah": 143}],
-    "summary": "بطاقة مرجعية لمنهج الشيخ محمد الغزالي (رحمه الله) في قراءة المحاور الخمسة للقرآن ومقاصد السور الكلية الـ 114.",
+    "linkedSurahs": [
+      1,
+      2,
+      3,
+      12,
+      18,
+      36,
+      55,
+      67
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل شاملة لحلقات برنامج «لمسات بيانية» الكاملة مع أ.د. فاضل السامرائي في أسرار التعبير القرآني.",
     "outline": [],
     "keyTakeaways": [
-      "قراءة شمولية لمقاصد السور ورسالتها الحضارية.",
-      "تتكامل مع «نظم الدرر» للبقاعي و«التفسير المنير» للزحيلي."
+      "أوسع مرجع مرئي في أسرار اختيار اللفظ والتقديم والتأخير.",
+      "تعميق التذوق البلاغي لإعجاز القرآن."
     ],
-    "searchQueryUrl": "https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D9%85%D8%AD%D9%85%D8%AF+%D8%A7%D9%84%D8%BA%D8%B2%D8%A7%D9%84%D9%8A+%D9%86%D8%AD%D9%88+%D8%AA%D9%81%D8%B3%D9%8A%D8%B1+%D9%85%D9%88%D8%B6%D9%88%D8%B9%D9%8A"
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL5B46dFgpfDVM3YaqdW-U_tsKLFT8_8eg",
+    "youtubeType": "playlist",
+    "channelName": "mohamed jaafar",
+    "isUserAdded": false
   },
   {
-    "id": "series_nabulsi_complete",
-    "scholarId": "ratib_alnabulsi",
-    "seriesTitle": "التفسير الكامل للقرآن الكريم",
-    "title": "سلسلة تفسير القرآن الكريم الكاملة — د. محمد راتب النابلسي",
-    "topic": "التدبر التربوي الشامل",
-    "durationMinutes": 52,
-    "linkedSurahs": [1, 2, 13, 14, 24, 30, 31, 39, 55, 67, 78, 103],
-    "linkedAyahs": [{"surah": 41, "ayah": 53}, {"surah": 67, "ayah": 2}],
-    "summary": "من أوسع السلاسل الصوتية والمرئية المعاصرة التي غطّت المصحف كاملاً تقريباً بمنهج تربوي ونفسي وواقعي وإعجازي متسلسل.",
+    "id": "lec_samarrai_2",
+    "scholarId": "fadil_alsamarrai",
+    "seriesTitle": "التفسير البياني",
+    "title": "سلسلة تفسير القرآن البياني (قائمة تشغيل)",
+    "topic": "التفسير البياني",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      1,
+      2,
+      19,
+      20,
+      50,
+      78
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل مجمّعة في التفسير البياني للسور والآيات والمقارنة بين المتشابهات اللفظية في القرآن.",
     "outline": [],
     "keyTakeaways": [
-      "شرح متكامل لمقاطع السور بتركيز عملي وتربوي واضح.",
-      "اربطها بقراءة «تفسير السعدي» و«القرآن تدبر وعمل» أوفلاين."
+      "كشف أسرار اختلاف التعبير بين الآيات المتشابهة.",
+      "تطبيق عملي لقواعد البيان العربي على النص القرآني."
     ],
-    "searchQueryUrl": "https://www.youtube.com/results?search_query=%D9%85%D8%AD%D9%85%D8%AF+%D8%B1%D8%A7%D8%AA%D8%A8+%D8%A7%D9%84%D9%86%D8%A7%D8%A8%D9%84%D8%B3%D9%8A+%D8%AA%D9%81%D8%B3%D9%8A%D8%B1+%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86+%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85"
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLMmjPU-HNFENi6fNB7TvCrVfi1lkDO46L",
+    "youtubeType": "playlist",
+    "channelName": "علم المنطق الشيخ المظفر  قناة الاستاذ حسين حبيب",
+    "isUserAdded": false
   },
   {
-    "id": "series_maydani_qawaid",
-    "scholarId": "habannaka_almaydani",
-    "seriesTitle": "قواعد التدبر الأمثل ومعارج التفكر",
-    "title": "منهج «قواعد التدبر الأمثل» و«معارج التفكر ودقائق التدبر»",
-    "topic": "أصول وقواعد التدبر",
+    "id": "lec_samarrai_3",
+    "scholarId": "fadil_alsamarrai",
+    "seriesTitle": "لمسات بيانية",
+    "title": "لمسات بيانية في سورة التكاثر (قائمة تشغيل)",
+    "topic": "سورة التكاثر",
+    "durationMinutes": 25,
+    "linkedSurahs": [
+      102
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 102,
+        "ayah": 1
+      }
+    ],
+    "summary": "سلسلة حلقات مركزة تكشف الإعجاز البياني والتدرج المذهل في آيات سورة التكاثر.",
+    "outline": [],
+    "keyTakeaways": [
+      "الفرق الدقيق بين علم اليقين وعين اليقين.",
+      "أثر بنية السورة الإيقاعية في زجر الغفلة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLbBj8LNBJwR9Eh2o7KANyy0OtP08TiV7O",
+    "youtubeType": "playlist",
+    "channelName": "لمسات بيانية - أ.د. فاضل السامرائي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_samarrai_4",
+    "scholarId": "fadil_alsamarrai",
+    "seriesTitle": "لمسات بيانية",
+    "title": "لمسات بيانية في سورة المسد (قائمة تشغيل)",
+    "topic": "سورة المسد",
+    "durationMinutes": 25,
+    "linkedSurahs": [
+      111
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 111,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل في التحليل البلاغي الدقيق لمفردات وتراكيب سورة المسد وإعجازها الإخباري والبياني.",
+    "outline": [],
+    "keyTakeaways": [
+      "دلالات اختيار كل كلمة وحرف في السورة.",
+      "نموذج تطبيقي لتدبر قصار السور بيانياً."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLbBj8LNBJwR9I3t5O6YFH_jqgrTeN8tow",
+    "youtubeType": "playlist",
+    "channelName": "لمسات بيانية - أ.د. فاضل السامرائي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_khalidi_1",
+    "scholarId": "salah_alkhalidi",
+    "seriesTitle": "التفسير المرئي للقرآن الكريم",
+    "title": "التفسير المرئي للقرآن الكريم (قائمة التشغيل الشاملة)",
+    "topic": "تفسير موضوعي وتدبري",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      1,
+      2,
+      3,
+      12,
+      17,
+      18,
+      28,
+      36
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "القائمة الشاملة للتفسير المرئي للقرآن الكريم للعلامة د. صلاح عبد الفتاح الخالدي رحمه الله — جمع بين التفسير التحليلي والموضوعي والتدبر الحي.",
+    "outline": [],
+    "keyTakeaways": [
+      "سلسلة واسعة لآيات وسور القرآن الكريم بأسلوب د. صلاح الخالدي.",
+      "استخراج الدروس الحركية والتربوية من السياق القرآني."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLAzMyytzlYA3kss8bDoCQXA3xRk_vt7b1",
+    "youtubeType": "playlist",
+    "channelName": "Abo Adeb",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_ghazali_1",
+    "scholarId": "mohammed_alghazali",
+    "seriesTitle": "نظرات في القرآن الكريم",
+    "title": "سلسلة نظرات في القرآن الكريم (قائمة تشغيل)",
+    "topic": "التفسير الموضوعي",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      1,
+      2,
+      3,
+      4,
+      8,
+      9,
+      25,
+      36
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل لسلسلة «نظرات في القرآن الكريم» للشيخ محمد الغزالي رحمه الله في التفسير الموضوعي لسور القرآن.",
+    "outline": [],
+    "keyTakeaways": [
+      "عرض الشخصية المستقلة والخط الفكري الجامع لكل سورة.",
+      "توجيه الوعي الحضاري والأخلاقي للأمة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLLUiIbf-Eeyo_8RVqgFjHUVnB3gmUYTPl",
+    "youtubeType": "playlist",
+    "channelName": "رضوان شيهان",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_ghazali_2",
+    "scholarId": "mohammed_alghazali",
+    "seriesTitle": "نحو تفسير موضوعي",
+    "title": "التفسير الموضوعي لسورة آل عمران",
+    "topic": "سورة آل عمران",
+    "durationMinutes": 42,
+    "linkedSurahs": [
+      3
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 3,
+        "ayah": 1
+      }
+    ],
+    "summary": "قراءة موضوعية شاملة لمحاور سورة آل عمران في الحوار العقدي والثبات على المنهج ودروس غزوة أحد.",
+    "outline": [],
+    "keyTakeaways": [
+      "فهم سورة آل عمران كوحدة موضوعية متكاملة.",
+      "الموازنة بين المحكمات والتثبيت في المحن."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=7ffECdY0BhI",
+    "youtubeType": "video",
+    "channelName": "A Ghobashy",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_ghazali_3",
+    "scholarId": "mohammed_alghazali",
+    "seriesTitle": "نظرات في القرآن",
+    "title": "التفسير الموضوعي لسورة الأنفال",
+    "topic": "سورة الأنفال",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      8
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 8,
+        "ayah": 1
+      }
+    ],
+    "summary": "تحليل موضوعي لسورة الأنفال وسنن الله في النصر وإصلاح ذات البين والإعداد الإيماني والمادي.",
+    "outline": [],
+    "keyTakeaways": [
+      "شروط النصر الستة في سورة الأنفال.",
+      "التوازن بين الأخذ بالأسباب والتوكل على الله."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=qd_mWDC5LV0",
+    "youtubeType": "video",
+    "channelName": "رضوان شيهان",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_ghazali_4",
+    "scholarId": "mohammed_alghazali",
+    "seriesTitle": "نحو تفسير موضوعي",
+    "title": "التفسير الموضوعي لسورة الفرقان",
+    "topic": "سورة الفرقان",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      25
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 25,
+        "ayah": 1
+      }
+    ],
+    "summary": "دراسة موضوعية لسورة الفرقان: صدق الرسالة، الرد على الشبهات، وبناء نموذج «عباد الرحمن».",
+    "outline": [],
+    "keyTakeaways": [
+      "معالم الشخصية المسلمة في صفات عباد الرحمن.",
+      "الفرقان بين الحق والباطل في التصور والسلوك."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=i8s4upzgj10",
+    "youtubeType": "video",
+    "channelName": "Ayache Khettar",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_ghazali_5",
+    "scholarId": "mohammed_alghazali",
+    "seriesTitle": "نحو تفسير موضوعي",
+    "title": "التفسير الموضوعي لسورة يس",
+    "topic": "سورة يس",
+    "durationMinutes": 38,
+    "linkedSurahs": [
+      36
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 36,
+        "ayah": 1
+      }
+    ],
+    "summary": "قراءة موضوعية لقلب القرآن سورة يس: قصة أصحاب القرية، دلائل القدرة في الكون، وحقائق البعث.",
+    "outline": [],
+    "keyTakeaways": [
+      "تكامل براهين الوحي والكون والبعث في سورة يس.",
+      "درس الثبات والدعوة في قصة الرجل المؤمن."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=B5r3L2J1tRs",
+    "youtubeType": "video",
+    "channelName": "A Ghobashy",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_alaa_1",
+    "scholarId": "alaa_hamed",
+    "seriesTitle": "تفسير جزء عم",
+    "title": "دورة تفسير وتدبر جزء عم كاملة (قائمة تشغيل)",
+    "topic": "جزء عم",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      78,
+      79,
+      80,
+      81,
+      82,
+      85,
+      87,
+      89,
+      93,
+      94,
+      103,
+      112,
+      113,
+      114
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 78,
+        "ayah": 1
+      }
+    ],
+    "summary": "دورة علمية تربوية كاملة في تفسير وتدبر جميع سور جزء عم بأسلوب شيّق يجمع بين متعة الفهم والتطبيق.",
+    "outline": [],
+    "keyTakeaways": [
+      "قائمة تشغيل كاملة لسور الجزء الثلاثين.",
+      "مناسبة للأفراد والأسر وحلقات التدارس."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL1i_D1Vw3d5Pub5Ro5IrvsQWlNJ9U4xv3",
+    "youtubeType": "playlist",
+    "channelName": "Alaa Hamed - علاء حامد",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_alaa_2",
+    "scholarId": "alaa_hamed",
+    "seriesTitle": "تدبرات جزء تبارك",
+    "title": "سلسلة تدبرات جزء تبارك — الجزء ٢٩ (قائمة تشغيل)",
+    "topic": "جزء تبارك",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 67,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل مخصصة لتدبر سور جزء تبارك من الملك إلى المرسلات وربطها بتزكية النفس والآخرة.",
+    "outline": [],
+    "keyTakeaways": [
+      "تغطية متسلسلة لسور الجزء التاسع والعشرين.",
+      "استخراج رسائل إيمانية وعملية لكل سورة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLodXquWYGR-MCXbMrS8nn2m4bnyd4Jt1h",
+    "youtubeType": "playlist",
+    "channelName": "الملتقى",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_alaa_3",
+    "scholarId": "alaa_hamed",
+    "seriesTitle": "مدرسة قد سمع",
+    "title": "مدرسة جزء قد سمع — الجزء ٢٨ (قائمة تشغيل)",
+    "topic": "جزء قد سمع",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 58,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل في تدبر سور جزء قد سمع (المجادلة، الحشر، الممتحنة، الصف، الجمعة، المنافقون، التغابن، الطلاق، التحريم).",
+    "outline": [],
+    "keyTakeaways": [
+      "فهم مقاصد السور المدنية في بناء البيت والمجتمع المسلم.",
+      "تطبيقات تربوية يومية من كل سورة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL1i_D1Vw3d5PJTYU43lt1hklQxV4uOhFr",
+    "youtubeType": "playlist",
+    "channelName": "Alaa Hamed - علاء حامد",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_alaa_4",
+    "scholarId": "alaa_hamed",
+    "seriesTitle": "مدرسة القصص",
+    "title": "مدرسة تدبر سورة القصص (قائمة تشغيل)",
+    "topic": "سورة القصص",
     "durationMinutes": 50,
-    "linkedSurahs": [96, 68, 73, 74, 1, 2, 38],
-    "linkedAyahs": [{"surah": 96, "ayah": 1}, {"surah": 73, "ayah": 4}],
-    "summary": "بطاقة مرجعية لمنهج د. عبد الرحمن حبنكة الميداني (رحمه الله) في ضبط قواعد التدبر الأمثل وتدبر القرآن وفق ترتيب النزول.",
+    "linkedSurahs": [
+      28
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 28,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل كاملة في تدبر سورة القصص وقصة موسى عليه السلام وسنن رعاية الله للمستضعفين.",
     "outline": [],
     "keyTakeaways": [
-      "يضع قواعد علمية منضبطة للتدبر الصحيح المنبثق من النص وسياقه.",
-      "أرفق دروسك الصوتية المحلية في علم قواعد التدبر للاستماع أوفلاين."
+      "تحليل تربوي لمشاهد قصة موسى وقارون.",
+      "ترسيخ اليقين بحفظ الله وتدبيره الخفي."
     ],
-    "searchQueryUrl": "https://www.youtube.com/results?search_query=%D8%B9%D8%A8%D8%AF+%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86+%D8%AD%D8%A8%D9%86%D9%83%D8%A9+%D8%A7%D9%84%D9%85%D9%8A%D8%AF%D8%A7%D9%86%D9%8A+%D9%82%D9%88%D8%A7%D8%B9%D8%AF+%D8%A7%D9%84%D8%AA%D8%AF%D8%A8%D8%B1"
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLRG850GgVGNY",
+    "youtubeType": "playlist",
+    "channelName": "Alaa Hamed - علاء حامد",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_alaa_5",
+    "scholarId": "alaa_hamed",
+    "seriesTitle": "مدرسة الأحزاب",
+    "title": "مدرسة تدبر سورة الأحزاب (قائمة تشغيل)",
+    "topic": "سورة الأحزاب",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      33
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 33,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل كاملة في تدبر سورة الأحزاب ومعاني الثبات في الأزمات وآداب المجتمع المؤمن.",
+    "outline": [],
+    "keyTakeaways": [
+      "استخلاص قواعد الثبات النفسي عند اشتداد الفتن.",
+      "الاقتداء بالنبي ﷺ كأسوة حسنة في كل حال."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL1i_D1Vw3d5NV3CWALZEh2dCcj1F4VHi2",
+    "youtubeType": "playlist",
+    "channelName": "Alaa Hamed - علاء حامد",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_alaa_6",
+    "scholarId": "alaa_hamed",
+    "seriesTitle": "حراسة العفاف",
+    "title": "دورة حراسة العفاف — تدبر سورة النور (قائمة تشغيل)",
+    "topic": "سورة النور",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      24
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 24,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل متكاملة في تدبر سورة النور وبناء منظومة العفاف والطهر وحماية الأسرة والمجتمع.",
+    "outline": [],
+    "keyTakeaways": [
+      "تدبر عملي لآيات الاستئذان وغض البصر والنكاح.",
+      "تحصين القلوب والبيوت بالهدي القرآني."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL1i_D1Vw3d5P91zWyT3eRoQvLes12C8pr",
+    "youtubeType": "playlist",
+    "channelName": "Alaa Hamed - علاء حامد",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_alaa_7",
+    "scholarId": "alaa_hamed",
+    "seriesTitle": "منهجية فهم القرآن",
+    "title": "شرح كتاب المراحل الثمان لطالب فهم القرآن (قائمة تشغيل)",
+    "topic": "منهجية التدبر",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      1,
+      2,
+      38
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل تشرح خطوات عملية متدرجة لبناء ملكة فهم وتدبر القرآن الكريم من الصفر.",
+    "outline": [],
+    "keyTakeaways": [
+      "خريطة طريق واضحة لطالب فهم وتدبر القرآن.",
+      "تحويل القراءة العابرة إلى رحلة علمية ممتعة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL1i_D1Vw3d5MkevimMdJRVLi4TiVFd-wE",
+    "youtubeType": "playlist",
+    "channelName": "Alaa Hamed - علاء حامد",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_fadel_1",
+    "scholarId": "fadel_soliman",
+    "seriesTitle": "دورة مفاتح التدبر",
+    "title": "دورة مفاتح التدبر الكاملة (قائمة تشغيل)",
+    "topic": "منهجية التدبر",
+    "durationMinutes": 55,
+    "linkedSurahs": [
+      1,
+      2,
+      12,
+      18,
+      38
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "الدورة التأسيسية الأشهر للمهندس فاضل سليمان (Bridges Foundation) في أدوات التدبر العقلي وكيفية استخلاص رسائل القرآن وتصوّر الآية.",
+    "outline": [],
+    "keyTakeaways": [
+      "تعلّم مفاتيح التدبر العقلي وخطوات استخراج الرسائل.",
+      "قائمة تشغيل كاملة لجميع دروس الدورة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLukAHj56HNKbD2R2ZroUhu7g-mK1S6CrW",
+    "youtubeType": "playlist",
+    "channelName": "Bridges Foundation",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_fadel_2",
+    "scholarId": "fadel_soliman",
+    "seriesTitle": "سلسلة تدبر القرآن",
+    "title": "سلسلة تدبر القرآن الكريم — حلقات حظر التجول (قائمة تشغيل كاملة)",
+    "topic": "تدبر شامل للسور",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      1,
+      2,
+      12,
+      17,
+      18,
+      19,
+      24
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل ضخمة في التطبيق العملي لتدبر سور وآيات القرآن الكريم آيةً آيةً بمنهجية مفاتح التدبر.",
+    "outline": [],
+    "keyTakeaways": [
+      "مئات الحلقات التطبيقية في تدبر السور والمقاطع.",
+      "ربط مباشر بين النص القرآني وحياة الإنسان المعاصر."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLukAHj56HNKZhibU67jV1WupXEkGZUBZt",
+    "youtubeType": "playlist",
+    "channelName": "Bridges Foundation",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_fadel_3",
+    "scholarId": "fadel_soliman",
+    "seriesTitle": "تدبر السور",
+    "title": "سلسلة تدبر سورة الفاتحة (قائمة تشغيل)",
+    "topic": "سورة الفاتحة",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      1
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل متسلسلة في تدبر سورة الفاتحة آيةً آيةً واستخراج رسائلها الإيمانية والعملية.",
+    "outline": [],
+    "keyTakeaways": [
+      "تطبيق عملي لأدوات التدبر على أم الكتاب.",
+      "تجديد الخشوع والمعنى في كل ركعة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLukAHj56HNKaDBUhV5NDsL8cp-lhbIWY6",
+    "youtubeType": "playlist",
+    "channelName": "Bridges Foundation",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_fadel_4",
+    "scholarId": "fadel_soliman",
+    "seriesTitle": "تدبر السور",
+    "title": "سلسلة تدبر سورة مريم (قائمة تشغيل)",
+    "topic": "سورة مريم",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      19
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 19,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل مخصصة لتدبر سورة مريم وقصص الرحمة واليقين في دعاء زكريا ومريم وإبراهيم عليهم السلام.",
+    "outline": [],
+    "keyTakeaways": [
+      "استشعار اسم الله «الرحمن» كمحور جامع لسورة مريم.",
+      "دروس في اليقين والثقة بمعية الله."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLukAHj56HNKa8CC_GEtEq8BeCIfTbT-UR",
+    "youtubeType": "playlist",
+    "channelName": "Bridges Foundation",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_fadel_5",
+    "scholarId": "fadel_soliman",
+    "seriesTitle": "تدبر القراءات",
+    "title": "سلسلة تدبر فرش القراءات المتواترة (قائمة تشغيل)",
+    "topic": "أسرار القراءات",
+    "durationMinutes": 30,
+    "linkedSurahs": [
+      1,
+      2,
+      3,
+      18
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل فريدة تتذوق ثراء المعنى القرآني واتساع التدبر من خلال القراءات العشر المتواترة.",
+    "outline": [],
+    "keyTakeaways": [
+      "إدراك كيف تكمل القراءات المتواترة بعضها في بناء المعنى.",
+      "فتح نافذة جديدة لتذوق إعجاز النظم القرآني."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLukAHj56HNKYgBeZzdqLv0Sb1LOsfQkd9",
+    "youtubeType": "playlist",
+    "channelName": "Bridges Foundation",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_eyad_1",
+    "scholarId": "eyad_qunaibi",
+    "seriesTitle": "تبياناً لكل شيء",
+    "title": "سلسلة تبياناً لكل شيء — تدبر أجزاء القرآن (قائمة تشغيل كاملة)",
+    "topic": "تدبر أجزاء القرآن",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      16,
+      46
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة التشغيل الرسمية لسلسلة «تبياناً لكل شيء» في تدبر أجزاء القرآن الثلاثين وإبراز هداياتها لقضايا العصر وبناء اليقين.",
+    "outline": [],
+    "keyTakeaways": [
+      "جلسات تفاعلية ممتعة في معاني أجزاء القرآن الكريم.",
+      "تدريب عملي على استنباط الأجوبة القرآنية للتحديات المعاصرة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL56IcDjrf3YLO5v-OmbyKKLUwEuOtfQdB",
+    "youtubeType": "playlist",
+    "channelName": "الدكتور إياد قنيبي - القناة الرسمية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_eyad_2",
+    "scholarId": "eyad_qunaibi",
+    "seriesTitle": "ليدبروا آياته",
+    "title": "سلسلة ليدبروا آياته (قائمة تشغيل)",
+    "topic": "تدبر الآيات",
+    "durationMinutes": 30,
+    "linkedSurahs": [
+      2,
+      3,
+      12,
+      18,
+      38
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل من القناة الرسمية للدكتور إياد قنيبي في وقفات تدبرية مركزة مع آيات من كتاب الله.",
+    "outline": [],
+    "keyTakeaways": [
+      "وقفات عميقة تعزز اليقين والسكينة والثبات.",
+      "مناسبة للاستماع والمراجعة اليومية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PL56IcDjrf3YJHZ2ZbFJfz69Y6iBOh_2pX",
+    "youtubeType": "playlist",
+    "channelName": "الدكتور إياد قنيبي - القناة الرسمية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_eyad_3",
+    "scholarId": "eyad_qunaibi",
+    "seriesTitle": "قصص الأنبياء",
+    "title": "مع يوسف عليه السلام من الابتلاء إلى التمكين",
+    "topic": "سورة يوسف",
+    "durationMinutes": 60,
+    "linkedSurahs": [
+      12
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 12,
+        "ayah": 1
+      }
+    ],
+    "summary": "لقاء تدبري ثري في سورة يوسف يستخرج دروس الصبر والإحسان وحسن الظن بالله وتدبيره اللطيف.",
+    "outline": [],
+    "keyTakeaways": [
+      "كيف ينقلب الابتلاء إلى إعداد رباني للتمكين.",
+      "الإحسان في الشدة مفتاح الفرج والرفعة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=PSYTFW3asvw",
+    "youtubeType": "video",
+    "channelName": "أهل الهمة",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_nasser_1",
+    "scholarId": "nasser_alomar",
+    "seriesTitle": "مفاتيح التدبر",
+    "title": "تدبر القرآن خطوة بخطوة — مفاتيح التدبر (١)",
+    "topic": "منهجية التدبر",
+    "durationMinutes": 35,
+    "linkedSurahs": [
+      38,
+      47
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 38,
+        "ayah": 1
+      }
+    ],
+    "summary": "مدخل عملي واضح من أ.د. ناصر العمر في خطوات تدبر القرآن الكريم وكيفية الغوص في معانيه والتأثر به.",
+    "outline": [],
+    "keyTakeaways": [
+      "خطوات متدرجة ومجربة لتحصيل لذة التدبر.",
+      "تحديد الأوقات والهيئات المعينة على حضور القلب."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=QHdcTeDENow",
+    "youtubeType": "video",
+    "channelName": "هداية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_nasser_2",
+    "scholarId": "nasser_alomar",
+    "seriesTitle": "منهج التدبر",
+    "title": "محاضرة: خطوات ومنهج تدبر القرآن",
+    "topic": "منهجية التدبر",
+    "durationMinutes": 55,
+    "linkedSurahs": [
+      38,
+      47,
+      73
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 38,
+        "ayah": 1
+      }
+    ],
+    "summary": "محاضرة تأصيلية شاملة تشرح حقيقة التدبر ومراتبه والطريقة السليمة لممارسته دون تكلف.",
+    "outline": [],
+    "keyTakeaways": [
+      "التمييز الدقيق بين التفسير والتدبر وتكاملهما.",
+      "معايير عملية لقياس أثر القرآن في النفس."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=R1fEjd2nKKI",
+    "youtubeType": "video",
+    "channelName": "العَزِيزُ المَفقُود - القناة الرسمية",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_nasser_3",
+    "scholarId": "nasser_alomar",
+    "seriesTitle": "ليدبروا آياته",
+    "title": "تأصيل ومنهج في التدبر — مشروع ليدبروا آياته",
+    "topic": "أصول التدبر",
+    "durationMinutes": 50,
+    "linkedSurahs": [
+      4,
+      38,
+      47
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 4,
+        "ayah": 1
+      }
+    ],
+    "summary": "محاضرة منهجية من مشروع «ليدبروا آياته» في تأصيل علم التدبر وضوابطه وقواعده الشرعية.",
+    "outline": [],
+    "keyTakeaways": [
+      "ضوابط التدبر المنضبط بالعلم واللغة.",
+      "الجمع بين فهم السلف وتفعيل الهداية في الواقع."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=OBEWlvGEyYM",
+    "youtubeType": "video",
+    "channelName": "فرع شركة المنارة المتقدمة بالرياض ",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_nasser_4",
+    "scholarId": "nasser_alomar",
+    "seriesTitle": "ليدبروا آياته",
+    "title": "تدبر سورة الفاتحة",
+    "topic": "سورة الفاتحة",
+    "durationMinutes": 50,
+    "linkedSurahs": [
+      1
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "مجلس تدبري مؤثر في آيات سورة الفاتحة وبيان أسرارها العقدية والتربوية ومقاصدها الجامعة.",
+    "outline": [],
+    "keyTakeaways": [
+      "استشعار مناجاة الله في قراءة الفاتحة.",
+      "الفاتحة منهج شامل في التوحيد والهداية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=Pok7yJeosTo",
+    "youtubeType": "video",
+    "channelName": "فرع شركة المنارة المتقدمة بالرياض ",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_nasser_5",
+    "scholarId": "nasser_alomar",
+    "seriesTitle": "ليدبروا آياته",
+    "title": "تدبر آيات الصيام من سورة البقرة",
+    "topic": "سورة البقرة",
+    "durationMinutes": 55,
+    "linkedSurahs": [
+      2
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 183
+      }
+    ],
+    "summary": "مجلس تدبري معمّق في آيات الصيام والدعاء والقرآن من سورة البقرة (١٨٣–١٨٧).",
+    "outline": [],
+    "keyTakeaways": [
+      "الربط العجيب بين الصيام ونزول القرآن وإجابة الدعاء.",
+      "تحقيق مقصد التقوى والشكر والهداية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=OzCKrlTX-v4",
+    "youtubeType": "video",
+    "channelName": "فرع شركة المنارة المتقدمة بالرياض ",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_omar_1",
+    "scholarId": "omar_almuqbil",
+    "seriesTitle": "خلاصات الأجزاء",
+    "title": "برنامج خلاصات الأجزاء — كامل أجزاء القرآن الـ ٣٠ (قائمة تشغيل)",
+    "topic": "خلاصات كامل المصحف",
+    "durationMinutes": 25,
+    "linkedSurahs": [
+      1,
+      2,
+      3,
+      4,
+      18,
+      36,
+      67,
+      78
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل كاملة لبرنامج «خلاصات الأجزاء» من القناة الرسمية لأ.د. عمر المقبل — خلاصة ومقاصد وهدايات كل جزء من أجزاء المصحف.",
+    "outline": [],
+    "keyTakeaways": [
+      "تغطية شاملة ومكثفة لجميع أجزاء المصحف الثلاثين.",
+      "مثالية للقراءة والاستماع مع وردك اليومي في المصحف."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLAk7YKeYLNr7mbYYvT-bc2nNzegWn5CyR",
+    "youtubeType": "playlist",
+    "channelName": "سنن - قناة أ.د.عمر المقبل",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_omar_2",
+    "scholarId": "omar_almuqbil",
+    "seriesTitle": "قواعد قرآنية",
+    "title": "سلسلة قواعد قرآنية في النفس والحياة (قائمة تشغيل)",
+    "topic": "قواعد قرآنية",
+    "durationMinutes": 20,
+    "linkedSurahs": [
+      2,
+      3,
+      4,
+      13,
+      17,
+      65
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل رائعة تستخرج ٥٠ قاعدة قرآنية محكمة تضبط التفكير والعلاقات والعبادة والحياة اليومية.",
+    "outline": [],
+    "keyTakeaways": [
+      "كل حلقة تقف مع آية واحدة لتأسيس قاعدة حياتية خالدة.",
+      "سهلة الحفظ والتطبيق في المواقف اليومية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLAk7YKeYLNr7zzGdEhhrtPEEh6iTR5P0m",
+    "youtubeType": "playlist",
+    "channelName": "سنن - قناة أ.د.عمر المقبل",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_omar_3",
+    "scholarId": "omar_almuqbil",
+    "seriesTitle": "منارات في طريق التدبر",
+    "title": "سلسلة منارات في طريق التدبر (قائمة تشغيل)",
+    "topic": "منهجية التدبر",
+    "durationMinutes": 25,
+    "linkedSurahs": [
+      38,
+      47,
+      50
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 38,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل تضيء المعالم والمفاتيح العملية التي تفتح للقارئ أبواب الفهم والتأثر بكتاب الله.",
+    "outline": [],
+    "keyTakeaways": [
+      "معالجة أسباب الفتور في القراءة والتدبر.",
+      "مفاتيح عملية للتفاعل الحي مع الآيات."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLAk7YKeYLNr6bukk0ti9IMFiv_6KTvaji",
+    "youtubeType": "playlist",
+    "channelName": "سنن - قناة أ.د.عمر المقبل",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_tayyar_1",
+    "scholarId": "musaed_altayyar",
+    "seriesTitle": "تدبر القرآن",
+    "title": "سلسلة تدبر القرآن وضوابطه (قائمة تشغيل)",
+    "topic": "أصول التدبر",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      38,
+      47,
+      4
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 38,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل من القناة الرسمية لأ.د. مساعد الطيار في تأصيل مفهوم التدبر وضوابطه العلمية والفرق بينه وبين التفسير.",
+    "outline": [],
+    "keyTakeaways": [
+      "تأصيل علمي متين يمنع الانحراف أو التكلف في التدبر.",
+      "كيف يبني المتدبر استنباطه على التفسير الصحيح."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLDPiDCnm8aZM",
+    "youtubeType": "playlist",
+    "channelName": "أ.د. مساعد بن سليمان الطيار",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_tayyar_2",
+    "scholarId": "musaed_altayyar",
+    "seriesTitle": "تفسير الآيات والسور",
+    "title": "سلسلة تفسير الآيات والسور (قائمة تشغيل)",
+    "topic": "تفسير وتدبر السور",
+    "durationMinutes": 50,
+    "linkedSurahs": [
+      1,
+      2,
+      18,
+      67,
+      78
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل تطبيقية في تفسير وتدبر آيات وسور مختارة بمنهجية علمية محررة.",
+    "outline": [],
+    "keyTakeaways": [
+      "نماذج تطبيقية للجمع بين التفسير اللغوي والأثري والتدبر.",
+      "تحرير دقيق لمعاني الكلمات والسياق."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLIH_cJSaKNOw",
+    "youtubeType": "playlist",
+    "channelName": "أ.د. مساعد بن سليمان الطيار",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_tayyar_3",
+    "scholarId": "musaed_altayyar",
+    "seriesTitle": "أصول التفسير",
+    "title": "سلسلة أصول التفسير وقواعده (قائمة تشغيل)",
+    "topic": "أصول التفسير",
+    "durationMinutes": 55,
+    "linkedSurahs": [
+      1,
+      2,
+      3
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل مرجعية في قواعد التفسير ومصادره وطرق الترجيح بين أقوال المفسرين.",
+    "outline": [],
+    "keyTakeaways": [
+      "أفضل تأسيس علمي لمن أراد فهم كتب التفسير الثمانية في التطبيق.",
+      "فهم أسباب اختلاف المفسرين وكيفية الجمع بينها."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLNRXo6zvopIU",
+    "youtubeType": "playlist",
+    "channelName": "أ.د. مساعد بن سليمان الطيار",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_tayyar_4",
+    "scholarId": "musaed_altayyar",
+    "seriesTitle": "مناهج المفسرين",
+    "title": "شرح مقدمات التحرير والتنوير لابن عاشور (قائمة تشغيل)",
+    "topic": "مقدمات ابن عاشور",
+    "durationMinutes": 60,
+    "linkedSurahs": [
+      1,
+      2
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل فريدة تشرح المقدمات العشر لتفسير «التحرير والتنوير» لابن عاشور (الموجود بنصه الكامل داخل التطبيق!).",
+    "outline": [],
+    "keyTakeaways": [
+      "مفتاح عملي للاستفادة القصوى من كتاب ابن عاشور المدمج بالتطبيق.",
+      "التعرف على مقاصد القرآن ووجوه الإعجاز والبلاغة."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLPgKfoYWNXEM",
+    "youtubeType": "playlist",
+    "channelName": "أ.د. مساعد بن سليمان الطيار",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_othman_1",
+    "scholarId": "othman_alkhamis",
+    "seriesTitle": "تفسير القرآن الكريم",
+    "title": "سلسلة تفسير القرآن الكريم كاملاً (قائمة تشغيل شاملة)",
+    "topic": "تفسير كامل للمصحف",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      18,
+      36,
+      67,
+      78
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل شاملة لتفسير القرآن الكريم للشيخ د. عثمان الخميس بأسلوب سهل وواضح ومباشر.",
+    "outline": [],
+    "keyTakeaways": [
+      "شرح ميسّر متسلسل لسور القرآن الكريم.",
+      "جمع بين التفسير الصحيح والفوائد الفقهية والتربوية."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLtvfaAN-VtghFetlSx0zXiwJ4N-UBoD34",
+    "youtubeType": "playlist",
+    "channelName": "Ahmed Mansour",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_maghamsi_1",
+    "scholarId": "saleh_almaghamsi",
+    "seriesTitle": "تفسير سورة هود",
+    "title": "سلسلة تفسير وتدبر سورة هود (قائمة تشغيل)",
+    "topic": "سورة هود",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      11
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 11,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل من القناة الرسمية للشيخ صالح المغامسي في تفسير وتدبر سورة هود وقصص الأنبياء ومقصد الاستقامة.",
+    "outline": [],
+    "keyTakeaways": [
+      "وقفات وجدانية وبلاغية عميقة مع سورة هود.",
+      "تدبر أمر الله بالاستقامة في قوله ﴿فاستقم كما أمرت﴾."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLUh1Rr7X1uT53F2inPfeCfOGg91ubYXpM",
+    "youtubeType": "playlist",
+    "channelName": "الشيخ صالح المغامسي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_maghamsi_2",
+    "scholarId": "saleh_almaghamsi",
+    "seriesTitle": "الفرائد المكية",
+    "title": "حلقات برنامج الفرائد المكية (قائمة تشغيل)",
+    "topic": "تأملات قرآنية",
+    "durationMinutes": 35,
+    "linkedSurahs": [
+      2,
+      3,
+      14,
+      22
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 2,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل لحلقات «الفرائد المكية» في التأمل الإيماني في آيات القرآن والحرم وفضائل العبودية.",
+    "outline": [],
+    "keyTakeaways": [
+      "تأملات مؤثرة ترقّق القلوب وتعمق التعظيم لله.",
+      "أسلوب أدبي رفيع في عرض لطائف الآيات."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLUh1Rr7X1uT65v2qWkGtY1OvMxgRBj3Yr",
+    "youtubeType": "playlist",
+    "channelName": "الشيخ صالح المغامسي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_maghamsi_3",
+    "scholarId": "saleh_almaghamsi",
+    "seriesTitle": "مع القرآن",
+    "title": "سلسلة برنامج مع القرآن (قائمة تشغيل)",
+    "topic": "مع القرآن",
+    "durationMinutes": 30,
+    "linkedSurahs": [
+      1,
+      2,
+      12,
+      18,
+      20
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل مختارة من برنامج «مع القرآن» في لطائف الآيات ومنازل القلوب وسير الأنبياء.",
+    "outline": [],
+    "keyTakeaways": [
+      "وقفات إيمانية قصيرة ومركزة مع آيات من المصحف.",
+      "ربط معاني القرآن بالأدب مع الله."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLUh1Rr7X1uT42H2_3OL9Gajn6dvkk0BMP",
+    "youtubeType": "playlist",
+    "channelName": "الشيخ صالح المغامسي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_maghamsi_4",
+    "scholarId": "saleh_almaghamsi",
+    "seriesTitle": "التدبر",
+    "title": "كيف نتدبّر القرآن الكريم؟",
+    "topic": "منهجية التدبر",
+    "durationMinutes": 28,
+    "linkedSurahs": [
+      38,
+      47
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 38,
+        "ayah": 1
+      }
+    ],
+    "summary": "كلمة إيمانية مؤثرة للشيخ صالح المغامسي في الطريق القلبي والعملي لتحقيق تدبر القرآن والانتفاع به.",
+    "outline": [],
+    "keyTakeaways": [
+      "الصدق والإخلاص وتعظيم المتكلم أعظم مفاتيح التدبر.",
+      "تلاوة القرآن بقلب حاضر خاشع."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/watch?v=aMQvZNkEEWk",
+    "youtubeType": "video",
+    "channelName": "الشيخ صالح المغامسي",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sharkawy_1",
+    "scholarId": "amr_elsharkawy",
+    "seriesTitle": "إنه القرآن",
+    "title": "من هدايات القرآن في سوره وأجزائه (قائمة تشغيل)",
+    "topic": "هدايات السور والأجزاء",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      1,
+      2,
+      3,
+      4,
+      18,
+      28,
+      36,
+      59
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 1,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل ثرية من قناة «إنه القرآن» للشيخ عمرو الشرقاوي في استعراض مقاصد وهدايات سور القرآن وأجزائه.",
+    "outline": [],
+    "keyTakeaways": [
+      "ربط مقاصد الأجزاء والسور بتربية النفس والواقع.",
+      "امتداد منهجي لمدرسة مجالس القرآن."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLnpYU8_AiEPfDgV7O_cvduDPZNH8pJb7n",
+    "youtubeType": "playlist",
+    "channelName": "إنه القرآن",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sharkawy_2",
+    "scholarId": "amr_elsharkawy",
+    "seriesTitle": "إنه القرآن",
+    "title": "سلسلة تفسير وتدبر سورة مريم (قائمة تشغيل)",
+    "topic": "سورة مريم",
+    "durationMinutes": 45,
+    "linkedSurahs": [
+      19
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 19,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل متكاملة في تفسير وتدبر سورة مريم ومشاهد الرحمة الربانية في قصص الأنبياء.",
+    "outline": [],
+    "keyTakeaways": [
+      "تغطية متعددة المجالس لجميع مقاطع سورة مريم.",
+      "إبراز جمال النظم ومقاصد الرحمة والتوحيد."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLnpYU8_AiEPfiT4onQS9D7r2YSeZrIbhI",
+    "youtubeType": "playlist",
+    "channelName": "إنه القرآن",
+    "isUserAdded": false
+  },
+  {
+    "id": "lec_sharkawy_3",
+    "scholarId": "amr_elsharkawy",
+    "seriesTitle": "إنه القرآن",
+    "title": "تفسير وتدبر سور من جزء عم (قائمة تشغيل)",
+    "topic": "جزء عم",
+    "durationMinutes": 40,
+    "linkedSurahs": [
+      78,
+      88,
+      89,
+      90,
+      93,
+      94,
+      103
+    ],
+    "linkedAyahs": [
+      {
+        "surah": 78,
+        "ayah": 1
+      }
+    ],
+    "summary": "قائمة تشغيل في تفسير وتدبر سور مختارة من جزء عم (كالغاشية والفجر والبلد وغيرها) بأسلوب تحليلي تربوي.",
+    "outline": [],
+    "keyTakeaways": [
+      "تعميق الفهم لقصار السور المكية.",
+      "الربط بين المشاهد الأخروية وإصلاح العمل اليومي."
+    ],
+    "searchQueryUrl": "https://www.youtube.com/playlist?list=PLnpYU8_AiEPev8cUALoZx3AkMsVDHfDfh",
+    "youtubeType": "playlist",
+    "channelName": "إنه القرآن",
+    "isUserAdded": false
   }
 ]

@@ -22,9 +22,9 @@ import com.tadabbur.quran.model.ReadingTheme
 import com.tadabbur.quran.ui.MainUiState
 import com.tadabbur.quran.ui.theme.TadabburColors
 
-private enum class HubSection(val label: String) {
-    BOOKS("الكتب الموثّقة (٨)"),
-    SCHOLARS("دليل العلماء المعاصرين (٨)")
+private enum class HubSection {
+    BOOKS,
+    SCHOLARS
 }
 
 @Composable
@@ -37,6 +37,8 @@ fun TadabburHubScreen(
 ) {
     val isDark = uiState.settings.readingTheme == ReadingTheme.NIGHT
     var section by remember { mutableStateOf(HubSection.BOOKS) }
+    val booksCountAr = ArabicNormalizer.toArabicDigits(content.manifest.books.size)
+    val scholarsCountAr = ArabicNormalizer.toArabicDigits(content.scholars.size)
 
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
@@ -50,7 +52,7 @@ fun TadabburHubScreen(
             Column(modifier = Modifier.weight(1f)) {
                 Text("المصادر الموثّقة وعلماء التدبر", style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = "كتب تدبر وتفسير كاملة بنصها الحرفي أوفلاين + دليل ٨ علماء معاصرين",
+                    text = "$booksCountAr كتب تدبر وتفسير كاملة بنصها الحرفي أوفلاين + دليل $scholarsCountAr عالماً",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -67,10 +69,14 @@ fun TadabburHubScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             HubSection.entries.forEach { tab ->
+                val label = when (tab) {
+                    HubSection.BOOKS -> "الكتب الموثّقة ($booksCountAr)"
+                    HubSection.SCHOLARS -> "علماء التدبر ($scholarsCountAr)"
+                }
                 FilterChip(
                     selected = section == tab,
                     onClick = { section = tab },
-                    label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
+                    label = { Text(label, style = MaterialTheme.typography.labelMedium) },
                     modifier = Modifier.weight(1f)
                 )
             }

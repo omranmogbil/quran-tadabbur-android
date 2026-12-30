@@ -395,8 +395,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun adjustFontSize(delta: Float) {
-        val next = (_uiState.value.settings.quranFontSizeSp + delta).coerceIn(18f, 40f)
-        persistSettings(_uiState.value.settings.copy(quranFontSizeSp = next))
+        setFontSize(_uiState.value.settings.quranFontSizeSp + delta)
+    }
+
+    fun setFontSize(sizeSp: Float) {
+        val next = sizeSp.coerceIn(16f, 44f)
+        if (kotlin.math.abs(next - _uiState.value.settings.quranFontSizeSp) >= 0.25f) {
+            persistSettings(_uiState.value.settings.copy(quranFontSizeSp = next))
+        }
     }
 
     fun selectReciter(reciterId: String) {
@@ -560,6 +566,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 summary = summary.trim().ifBlank { "محاضرة مضافة إلى المكتبة المحلية للتدبر." },
                 keyTakeaways = emptyList(),
                 searchQueryUrl = externalUrl.trim(),
+                youtubeType = if (externalUrl.contains("playlist?list=")) "playlist" else "video",
                 localAudioPath = savedAudio,
                 isUserAdded = true
             )
