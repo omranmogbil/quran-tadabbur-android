@@ -117,10 +117,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val initialBookMeta = bundle.manifest.books.firstOrNull { it.id == settings.selectedBookId }
                     ?: bundle.manifest.books.first()
 
+                val restoredTab = runCatching { MainTab.valueOf(settings.lastActiveTab) }.getOrDefault(MainTab.HOME)
+                val restoredDest: ReaderDestination? = when (settings.lastDestinationType) {
+                    "PAGE" -> ReaderDestination.PageView(
+                        pageNumber = settings.lastPageNumber.coerceIn(1, 604),
+                        highlightSurah = settings.lastSurahNumber.coerceIn(1, 114),
+                        highlightAyah = settings.lastAyahNumber.coerceAtLeast(1)
+                    )
+                    "SURAH" -> ReaderDestination.SurahView(
+                        surahNumber = settings.lastSurahNumber.coerceIn(1, 114),
+                        targetAyah = settings.lastAyahNumber.coerceAtLeast(1)
+                    )
+                    else -> null
+                }
+
                 _uiState.update {
                     it.copy(
                         isLoading = false,
                         content = bundle,
+                        activeTab = restoredTab,
+                        readerDest = restoredDest,
                         journal = journal.sortedByDescending { e -> e.updatedAtMillis },
                         bookmarks = bookmarks.sortedByDescending { b -> b.createdAtMillis },
                         userLectures = userLectures,
@@ -200,6 +216,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectTab(tab: MainTab) {
         _uiState.update { it.copy(activeTab = tab, readerDest = null) }
+        persistSettings(
+            _uiState.value.settings.copy(
+                lastActiveTab = tab.name,
+                lastDestinationType = "NONE"
+            )
+        )
     }
 
     fun openSurah(surahNumber: Int, targetAyah: Int = 1) {
@@ -213,7 +235,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 selectedLectureId = null
             )
         }
-        updateAutoProgress(clampedSurah, clampedAyah, page)
+        updateAutoProgress(clampedSurah, clampedAyah, page, destinationType = "SURAH")
     }
 
     fun openMushafPage(pageNumber: Int, highlightSurah: Int? = null, highlightAyah: Int? = null) {
@@ -228,7 +250,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 selectedLectureId = null
             )
         }
-        updateAutoProgress(surah, ayah, clampedPage)
+        updateAutoProgress(surah, ayah, clampedPage, destinationType = "PAGE")
     }
 
     fun resumeStoppedAyah(preferMushafPage: Boolean = false) {
@@ -285,21 +307,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val pageInfo = _uiState.value.content?.pageByNumber(clamped) ?: return
         val firstSeg = pageInfo.segments.firstOrNull() ?: return
         val firstAyah = firstSeg.ayahs.firstOrNull()?.numberInSurah ?: 1
-        updateAutoProgress(firstSeg.surah.number, firstAyah, clamped)
+        updateAutoProgress(firstSeg.surah.number, firstAyah, clamped, destinationType = "PAGE")
     }
 
-    private fun updateAutoProgress(surahNumber: Int, ayahNumber: Int, pageNumber: Int) {
+    fun updateVisibleAyah(surahNumber: Int, ayahNumber: Int) {
+        val bundle = _uiState.value.content ?: return
+        val page = assetsRepo.findAyah(bundle, surahNumber, ayahNumber)?.page ?: _uiState.value.settings.lastPageNumber
+        val cur = _uiState.value.settings
+        if (cur.lastSurahNumber != surahNumber || cur.lastAyahNumber != ayahNumber || cur.lastPageNumber != page) {
+            updateAutoProgress(surahNumber, ayahNumber, page, destinationType = cur.lastDestinationType)
+        }
+    }
+
+    private fun updateAutoProgress(
+        surahNumber: Int,
+        ayahNumber: Int,
+        pageNumber: Int,
+        destinationType: String? = null
+    ) {
+        val cur = _uiState.value.settings
         persistSettings(
-            _uiState.value.settings.copy(
+            cur.copy(
                 lastSurahNumber = surahNumber,
                 lastAyahNumber = ayahNumber,
-                lastPageNumber = pageNumber
+                lastPageNumber = pageNumber,
+                lastDestinationType = destinationType ?: cur.lastDestinationType
             )
         )
     }
 
     fun closeReader() {
         _uiState.update { it.copy(readerDest = null) }
+        persistSettings(_uiState.value.settings.copy(lastDestinationType = "NONE"))
+    }
+
+    fun flushSettingsNow() {
+        if (!_uiState.value.isLoading) {
+            storageRepo.saveSettingsBlocking(_uiState.value.settings)
+        }
     }
 
     fun setReaderMode(mode: ReaderMode) {

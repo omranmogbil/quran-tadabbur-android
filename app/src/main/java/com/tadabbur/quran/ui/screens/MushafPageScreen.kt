@@ -1,29 +1,41 @@
 package com.tadabbur.quran.ui.screens
 
+import android.app.Activity
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.ClickableText
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -31,12 +43,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.tadabbur.quran.audio.AudioUiState
 import com.tadabbur.quran.data.ArabicNormalizer
 import com.tadabbur.quran.data.BundledContent
 import com.tadabbur.quran.model.Ayah
 import com.tadabbur.quran.model.MushafPageInfo
-import com.tadabbur.quran.model.ReaderMode
 import com.tadabbur.quran.model.ReadingTheme
 import com.tadabbur.quran.model.Surah
 import com.tadabbur.quran.model.TabletPageMode
@@ -50,6 +63,7 @@ import com.tadabbur.quran.ui.theme.QuranFontFamily
 import com.tadabbur.quran.ui.theme.ReaderPalette
 import com.tadabbur.quran.ui.theme.TadabburColors
 import com.tadabbur.quran.ui.theme.toPalette
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,10 +96,17 @@ fun MushafPageScreen(
     val scope = rememberCoroutineScope()
     val totalPages = content.pages.size.coerceAtLeast(1)
     val configuration = LocalConfiguration.current
+    val view = LocalView.current
+
+    // Distraction-free immersive chrome: hidden by default, tap anywhere to reveal, auto-hides after 4.5s!
+    var barsVisible by remember { mutableStateOf(false) }
+    var interactionTick by remember { mutableIntStateOf(0) }
+    var showInitialHint by remember { mutableStateOf(true) }
 
     var showJumpDialog by remember { mutableStateOf(false) }
     var showDisplaySheet by remember { mutableStateOf(false) }
     var journalTarget by remember { mutableStateOf<Pair<Surah, Ayah>?>(null) }
+
     var liveFontSizeSp by remember(uiState.settings.quranFontSizeSp) {
         mutableFloatStateOf(uiState.settings.quranFontSizeSp)
     }
@@ -95,9 +116,58 @@ fun MushafPageScreen(
     }
     var isPinchingTadabbur by remember { mutableStateOf(false) }
 
+    // Hide brief onboarding hint pill after 3.2 seconds
+    LaunchedEffect(Unit) {
+        delay(3200)
+        showInitialHint = false
+    }
+
+    // Immersive fullscreen system bars synced with barsVisible
+    DisposableEffect(barsVisible) {
+        val window = (view.context as? Activity)?.window
+        if (window != null) {
+            val controller = WindowInsetsControllerCompat(window, view)
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (barsVisible) {
+                controller.show(WindowInsetsCompat.Type.systemBars())
+            } else {
+                controller.hide(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+        onDispose { }
+    }
+
+    // Always restore Android system bars when leaving Mushaf mode
+    DisposableEffect(Unit) {
+        onDispose {
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                WindowInsetsControllerCompat(window, view).show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+    }
+
+    // Auto-hide overlay bars after 4.5 seconds of inactivity (when no sheet/dialog is open)
+    LaunchedEffect(barsVisible, interactionTick, showJumpDialog, showDisplaySheet, uiState.comparedAyahRef) {
+        if (barsVisible && !showJumpDialog && !showDisplaySheet && uiState.comparedAyahRef == null) {
+            delay(4500)
+            barsVisible = false
+        }
+    }
+
+    fun toggleBars() {
+        showInitialHint = false
+        barsVisible = !barsVisible
+        if (barsVisible) interactionTick++
+    }
+
+    fun keepBarsAlive() {
+        interactionTick++
+    }
+
     // On Tablets & Unfolded Foldables in LANDSCAPE (width > height, e.g. open book posture),
     // show Dual 2-Page Spread (or Page + Tadabbur Split).
-    // In PORTRAIT (height >= width), ALWAYS render a single full Mushaf page!
+    // In PORTRAIT (height >= width), ALWAYS render a single clean full Mushaf page!
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -131,6 +201,13 @@ fun MushafPageScreen(
             }
         }
 
+        // Automatically hide overlay chrome when the user starts swiping pages
+        LaunchedEffect(singlePagerState.isScrollInProgress, spreadPagerState.isScrollInProgress) {
+            if ((singlePagerState.isScrollInProgress || spreadPagerState.isScrollInProgress) && barsVisible) {
+                barsVisible = false
+            }
+        }
+
         val currentPageNumber = if (isDualSpread) {
             (spreadPagerState.currentPage * 2 + 1).coerceIn(1, totalPages)
         } else {
@@ -145,7 +222,6 @@ fun MushafPageScreen(
         }
 
         // In Split-Pane Tablet/Foldable mode, automatically keep the left Tadabbur pane populated
-        // with either the tapped Ayah or the first Ayah of the current Mushaf page.
         LaunchedEffect(isSplitTadabbur, currentPageNumber) {
             if (isSplitTadabbur && uiState.comparedAyahRef == null && activePageInfo != null) {
                 val seg = activePageInfo.segments.firstOrNull()
@@ -156,20 +232,304 @@ fun MushafPageScreen(
             }
         }
 
-        Column(modifier = Modifier.fillMaxSize()) {
-            // Top Mushaf Bar
+        fun navigateToPage(targetPage: Int, animate: Boolean = true) {
+            val clamped = targetPage.coerceIn(1, totalPages)
+            scope.launch {
+                if (isDualSpread) {
+                    val idx = ((clamped - 1) / 2).coerceIn(0, spreadCount - 1)
+                    if (animate) spreadPagerState.animateScrollToPage(idx) else spreadPagerState.scrollToPage(idx)
+                } else {
+                    val idx = (clamped - 1).coerceIn(0, totalPages - 1)
+                    if (animate) singlePagerState.animateScrollToPage(idx) else singlePagerState.scrollToPage(idx)
+                }
+            }
+        }
+
+        val quranPinchMod = Modifier.pinchToZoomFont(
+            currentFontSizeSp = liveFontSizeSp,
+            minSp = 16f,
+            maxSp = 44f,
+            onPreviewFontSize = { liveFontSizeSp = it },
+            onCommitFontSize = {
+                liveFontSizeSp = it
+                onSetFontSize(it)
+            },
+            onPinchActiveChanged = { isPinchingQuran = it }
+        )
+
+        // ─── FULLSCREEN DISTRACTION-FREE MUSHAF BODY (100% of screen, ZERO layout jump!) ───
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .displayCutoutPadding()
+        ) {
+            when {
+                isDualSpread -> {
+                    // Open 2-Page Book Spread for Landscape Tablets & Unfolded Foldables
+                    HorizontalPager(
+                        state = spreadPagerState,
+                        beyondViewportPageCount = 1,
+                        userScrollEnabled = !isPinchingQuran,
+                        modifier = Modifier.fillMaxSize().then(quranPinchMod)
+                    ) { spreadIdx ->
+                        val rightPageNum = spreadIdx * 2 + 1
+                        val leftPageNum = spreadIdx * 2 + 2
+                        val rightInfo = content.pageByNumber(rightPageNum)
+                        val leftInfo = content.pageByNumber(leftPageNum)
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 6.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(0.dp)
+                        ) {
+                            // Right Page (odd page in RTL)
+                            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                                if (rightInfo != null) {
+                                    MushafSinglePageCanvas(
+                                        pageInfo = rightInfo,
+                                        bismillah = content.quran.bismillah,
+                                        palette = palette,
+                                        fontSizeSp = liveFontSizeSp,
+                                        stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
+                                        stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
+                                        playingSurah = audioState.currentSurahNumber,
+                                        playingAyah = audioState.currentAyahNumber,
+                                        selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
+                                        selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
+                                        tapSelectsAyah = false,
+                                        onToggleBars = ::toggleBars,
+                                        onInspectAyah = { s, a -> onInspectAyah(s, a) }
+                                    )
+                                }
+                            }
+
+                            // Subtle Book Spine Shadow in Center
+                            Box(
+                                modifier = Modifier
+                                    .width(10.dp)
+                                    .fillMaxHeight()
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            colors = listOf(
+                                                Color.Transparent,
+                                                Color.Black.copy(alpha = if (palette.isDark) 0.45f else 0.12f),
+                                                Color.Transparent
+                                            )
+                                        )
+                                    )
+                            )
+
+                            // Left Page (even page in RTL)
+                            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                                if (leftInfo != null) {
+                                    MushafSinglePageCanvas(
+                                        pageInfo = leftInfo,
+                                        bismillah = content.quran.bismillah,
+                                        palette = palette,
+                                        fontSizeSp = liveFontSizeSp,
+                                        stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
+                                        stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
+                                        playingSurah = audioState.currentSurahNumber,
+                                        playingAyah = audioState.currentAyahNumber,
+                                        selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
+                                        selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
+                                        tapSelectsAyah = false,
+                                        onToggleBars = ::toggleBars,
+                                        onInspectAyah = { s, a -> onInspectAyah(s, a) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                isSplitTadabbur -> {
+                    // Landscape Split-Pane Mode: Right = Mushaf Page, Left = Live 8-Book Tadabbur
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        HorizontalPager(
+                            state = singlePagerState,
+                            beyondViewportPageCount = 1,
+                            userScrollEnabled = !isPinchingQuran,
+                            modifier = Modifier.weight(0.54f).fillMaxHeight().then(quranPinchMod)
+                        ) { idx ->
+                            val pageInfo = content.pageByNumber(idx + 1)
+                            if (pageInfo != null) {
+                                MushafSinglePageCanvas(
+                                    pageInfo = pageInfo,
+                                    bismillah = content.quran.bismillah,
+                                    palette = palette,
+                                    fontSizeSp = liveFontSizeSp,
+                                    stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
+                                    stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
+                                    playingSurah = audioState.currentSurahNumber,
+                                    playingAyah = audioState.currentAyahNumber,
+                                    selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
+                                    selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
+                                    tapSelectsAyah = true,
+                                    onToggleBars = ::toggleBars,
+                                    onInspectAyah = { s, a -> onInspectAyah(s, a) }
+                                )
+                            }
+                        }
+
+                        // Live Side Tadabbur Pane (independent Tadabbur pinch zoom!)
+                        Surface(
+                            modifier = Modifier.weight(0.46f).fillMaxHeight(),
+                            shape = RoundedCornerShape(16.dp),
+                            color = palette.surface,
+                            border = BorderStroke(1.dp, palette.border)
+                        ) {
+                            val ref = uiState.comparedAyahRef
+                            val refSurah = ref?.let { content.quran.surahs.getOrNull(it.surah - 1) }
+                            val refAyah = ref?.let { refSurah?.ayahs?.getOrNull(it.ayah - 1) }
+                            if (refSurah != null && refAyah != null) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .verticalScroll(rememberScrollState())
+                                        .padding(14.dp)
+                                ) {
+                                    AyahMultiBookComparisonContent(
+                                        surah = refSurah,
+                                        ayah = refAyah,
+                                        books = content.manifest.books,
+                                        selectedBookId = uiState.settings.selectedBookId,
+                                        comparedBooksMap = uiState.comparedBooksMap,
+                                        isComparing = uiState.isComparingBooks,
+                                        isStoppedHere = uiState.settings.stoppedAyah?.surahNumber == refSurah.number &&
+                                            uiState.settings.stoppedAyah?.ayahNumber == refAyah.numberInSurah,
+                                        isBookmarked = uiState.bookmarks.any {
+                                            it.surahNumber == refSurah.number && it.ayahNumber == refAyah.numberInSurah
+                                        },
+                                        ayahNotes = uiState.journal.filter {
+                                            it.surahNumber == refSurah.number && it.ayahNumber == refAyah.numberInSurah
+                                        },
+                                        isDark = palette.isDark,
+                                        tadabburFontSizeSp = liveTadabburFontSp,
+                                        onPreviewTadabburFont = { liveTadabburFontSp = it },
+                                        onCommitTadabburFont = {
+                                            liveTadabburFontSp = it
+                                            onSetTadabburFontSize(it)
+                                        },
+                                        onTadabburPinchActive = { isPinchingTadabbur = it },
+                                        onSelectBook = onSelectBook,
+                                        onMarkStoppedHere = { onMarkStoppedAyah(refSurah.number, refAyah.numberInSurah) },
+                                        onPlayAyah = { onPlayAyah(refSurah.number, refAyah.numberInSurah) },
+                                        onToggleBookmark = { onToggleBookmark(refSurah.number, refAyah.numberInSurah) },
+                                        onAddJournal = { journalTarget = refSurah to refAyah }
+                                    )
+                                }
+                            } else {
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = "اضغط على أي آية في الصفحة لعرض التدبر الموثّق من الكتب الثمانية هنا",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = palette.mutedInk,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(24.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                else -> {
+                    // Clean Full-Bleed Single-Page RTL Pager (Phones & Portrait Tablets/Foldables — 604 Pages)
+                    HorizontalPager(
+                        state = singlePagerState,
+                        beyondViewportPageCount = 1,
+                        userScrollEnabled = !isPinchingQuran,
+                        modifier = Modifier.fillMaxSize().then(quranPinchMod)
+                    ) { idx ->
+                        val pageInfo = content.pageByNumber(idx + 1)
+                        if (pageInfo != null) {
+                            MushafSinglePageCanvas(
+                                pageInfo = pageInfo,
+                                bismillah = content.quran.bismillah,
+                                palette = palette,
+                                fontSizeSp = liveFontSizeSp,
+                                stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
+                                stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
+                                playingSurah = audioState.currentSurahNumber,
+                                playingAyah = audioState.currentAyahNumber,
+                                selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
+                                selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
+                                tapSelectsAyah = false,
+                                onToggleBars = ::toggleBars,
+                                onInspectAyah = { s, a -> onInspectAyah(s, a) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Live Pinch Zoom Indicator Pill
+            FontZoomIndicatorPill(
+                visible = isPinchingQuran || isPinchingTadabbur,
+                fontSizeSp = if (isPinchingTadabbur) liveTadabburFontSp else liveFontSizeSp,
+                label = if (isPinchingTadabbur) "خط التدبر" else "خط المصحف",
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 18.dp)
+            )
+
+            // Brief non-blocking onboarding hint on open (fades away after 3.2s)
+            AnimatedVisibility(
+                visible = showInitialHint && !barsVisible && !isPinchingQuran,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 44.dp, start = 20.dp, end = 20.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = TadabburColors.EmeraldDark.copy(alpha = 0.86f),
+                    border = BorderStroke(0.8.dp, TadabburColors.GoldPrimary.copy(alpha = 0.5f))
+                ) {
+                    Text(
+                        text = "اسحب لتقليب الصفحات • اضغط للشريط • مطوّلاً على آية للتدبر",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                    )
+                }
+            }
+        }
+
+        // ─── FLOATING AUTO-HIDE TOP OVERLAY BAR (Slides over content with ZERO jump!) ───
+        AnimatedVisibility(
+            visible = barsVisible,
+            enter = slideInVertically { -it } + fadeIn(),
+            exit = slideOutVertically { -it } + fadeOut(),
+            modifier = Modifier.align(Alignment.TopCenter)
+        ) {
             Surface(
-                color = if (palette.isDark) TadabburColors.NightSurface else TadabburColors.EmeraldDark,
-                shadowElevation = 4.dp
+                color = (if (palette.isDark) TadabburColors.NightSurface else TadabburColors.EmeraldDark).copy(alpha = 0.94f),
+                shadowElevation = 8.dp
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .statusBarsPadding()
                         .padding(horizontal = 8.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         IconButton(onClick = onBack) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
@@ -178,7 +538,10 @@ fun MushafPageScreen(
                             )
                         }
                         Column(
-                            modifier = Modifier.clickable { showJumpDialog = true }
+                            modifier = Modifier.clickable {
+                                keepBarsAlive()
+                                showJumpDialog = true
+                            }
                         ) {
                             val pageLabel = if (isDualSpread && currentPageNumber < totalPages) {
                                 "صفحتا ${ArabicNormalizer.toArabicDigits(currentPageNumber)} – ${ArabicNormalizer.toArabicDigits(currentPageNumber + 1)}"
@@ -188,7 +551,8 @@ fun MushafPageScreen(
                             Text(
                                 text = "سورة ${activePageInfo?.primarySurahName ?: ""}  •  الجزء ${ArabicNormalizer.toArabicDigits(activePageInfo?.juzNumber ?: 1)}",
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = Color.White
+                                color = Color.White,
+                                maxLines = 1
                             )
                             Text(
                                 text = "$pageLabel  ▾ (اضغط للانتقال)",
@@ -202,6 +566,7 @@ fun MushafPageScreen(
                         // Quick "Stop Here" for first ayah on page
                         IconButton(
                             onClick = {
+                                keepBarsAlive()
                                 val seg = activePageInfo?.segments?.firstOrNull()
                                 val ayah = seg?.ayahs?.firstOrNull()
                                 if (seg != null && ayah != null) {
@@ -216,10 +581,11 @@ fun MushafPageScreen(
                             )
                         }
 
-                        // Switch Tablet/Foldable Layout (Dual Page vs Page+Tadabbur Split)
+                        // Switch Tablet/Foldable Landscape Layout (Dual Page vs Page+Tadabbur Split)
                         if (isWideScreen) {
                             FilledTonalIconButton(
                                 onClick = {
+                                    keepBarsAlive()
                                     val next = if (effectiveTabletMode == TabletPageMode.DUAL_MUSHAF_PAGES) {
                                         TabletPageMode.PAGE_AND_TADABBUR
                                     } else {
@@ -251,267 +617,124 @@ fun MushafPageScreen(
                             )
                         }
 
-                        IconButton(onClick = { showDisplaySheet = true }) {
+                        IconButton(onClick = {
+                            keepBarsAlive()
+                            showDisplaySheet = true
+                        }) {
                             Icon(Icons.Rounded.Tune, contentDescription = "إعدادات العرض", tint = Color.White)
                         }
                     }
                 }
             }
+        }
 
-            // Main Adaptive Body with Independent Mushaf vs Tadabbur Pinch-to-Zoom!
-            val quranPinchMod = Modifier.pinchToZoomFont(
-                currentFontSizeSp = liveFontSizeSp,
-                minSp = 16f,
-                maxSp = 44f,
-                onPreviewFontSize = { liveFontSizeSp = it },
-                onCommitFontSize = {
-                    liveFontSizeSp = it
-                    onSetFontSize(it)
-                },
-                onPinchActiveChanged = { isPinchingQuran = it }
-            )
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            ) {
-                when {
-                    isDualSpread -> {
-                        // Authentic Open 2-Page Spread for Tablets & Unfolded Foldables (Landscape only!)
-                        HorizontalPager(
-                            state = spreadPagerState,
-                            modifier = Modifier.fillMaxSize().then(quranPinchMod)
-                        ) { spreadIdx ->
-                            val rightPageNum = spreadIdx * 2 + 1
-                            val leftPageNum = spreadIdx * 2 + 2
-                            val rightInfo = content.pageByNumber(rightPageNum)
-                            val leftInfo = content.pageByNumber(leftPageNum)
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(0.dp)
-                            ) {
-                                // Right Page (odd page in RTL)
-                                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                                    if (rightInfo != null) {
-                                        MushafSinglePageCanvas(
-                                            pageInfo = rightInfo,
-                                            bismillah = content.quran.bismillah,
-                                            palette = palette,
-                                            fontSizeSp = liveFontSizeSp,
-                                            stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
-                                            stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
-                                            playingSurah = audioState.currentSurahNumber,
-                                            playingAyah = audioState.currentAyahNumber,
-                                            selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
-                                            selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
-                                            onTapAyah = { s, a -> onInspectAyah(s, a) }
-                                        )
-                                    }
-                                }
-
-                                // Book Spine Shadow in Center
-                                Box(
-                                    modifier = Modifier
-                                        .width(12.dp)
-                                        .fillMaxHeight()
-                                        .background(
-                                            Brush.horizontalGradient(
-                                                colors = listOf(
-                                                    Color.Transparent,
-                                                    Color.Black.copy(alpha = if (palette.isDark) 0.45f else 0.14f),
-                                                    Color.Transparent
-                                                )
-                                            )
-                                        )
-                                )
-
-                                // Left Page (even page in RTL)
-                                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                                    if (leftInfo != null) {
-                                        MushafSinglePageCanvas(
-                                            pageInfo = leftInfo,
-                                            bismillah = content.quran.bismillah,
-                                            palette = palette,
-                                            fontSizeSp = liveFontSizeSp,
-                                            stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
-                                            stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
-                                            playingSurah = audioState.currentSurahNumber,
-                                            playingAyah = audioState.currentAyahNumber,
-                                            selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
-                                            selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
-                                            onTapAyah = { s, a -> onInspectAyah(s, a) }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    isSplitTadabbur -> {
-                        // Split-Pane Tablet / Foldable Mode (Landscape): Right = Mushaf Page, Left = Live 8-Book Tadabbur!
-                        Row(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            HorizontalPager(
-                                state = singlePagerState,
-                                modifier = Modifier.weight(0.54f).fillMaxHeight().then(quranPinchMod)
-                            ) { idx ->
-                                val pageInfo = content.pageByNumber(idx + 1)
-                                if (pageInfo != null) {
-                                    MushafSinglePageCanvas(
-                                        pageInfo = pageInfo,
-                                        bismillah = content.quran.bismillah,
-                                        palette = palette,
-                                        fontSizeSp = liveFontSizeSp,
-                                        stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
-                                        stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
-                                        playingSurah = audioState.currentSurahNumber,
-                                        playingAyah = audioState.currentAyahNumber,
-                                        selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
-                                        selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
-                                        onTapAyah = { s, a -> onInspectAyah(s, a) }
-                                    )
-                                }
-                            }
-
-                            // Live Side Tadabbur Pane (independent Tadabbur pinch zoom!)
-                            Surface(
-                                modifier = Modifier.weight(0.46f).fillMaxHeight(),
-                                shape = RoundedCornerShape(20.dp),
-                                color = palette.surface,
-                                border = BorderStroke(1.dp, palette.border)
-                            ) {
-                                val ref = uiState.comparedAyahRef
-                                val refSurah = ref?.let { content.quran.surahs.getOrNull(it.surah - 1) }
-                                val refAyah = ref?.let { refSurah?.ayahs?.getOrNull(it.ayah - 1) }
-                                if (refSurah != null && refAyah != null) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .verticalScroll(rememberScrollState())
-                                            .padding(16.dp)
-                                    ) {
-                                        AyahMultiBookComparisonContent(
-                                            surah = refSurah,
-                                            ayah = refAyah,
-                                            books = content.manifest.books,
-                                            selectedBookId = uiState.settings.selectedBookId,
-                                            comparedBooksMap = uiState.comparedBooksMap,
-                                            isComparing = uiState.isComparingBooks,
-                                            isStoppedHere = uiState.settings.stoppedAyah?.surahNumber == refSurah.number &&
-                                                uiState.settings.stoppedAyah?.ayahNumber == refAyah.numberInSurah,
-                                            isBookmarked = uiState.bookmarks.any {
-                                                it.surahNumber == refSurah.number && it.ayahNumber == refAyah.numberInSurah
-                                            },
-                                            ayahNotes = uiState.journal.filter {
-                                                it.surahNumber == refSurah.number && it.ayahNumber == refAyah.numberInSurah
-                                            },
-                                            isDark = palette.isDark,
-                                            tadabburFontSizeSp = liveTadabburFontSp,
-                                            onPreviewTadabburFont = { liveTadabburFontSp = it },
-                                            onCommitTadabburFont = {
-                                                liveTadabburFontSp = it
-                                                onSetTadabburFontSize(it)
-                                            },
-                                            onTadabburPinchActive = { isPinchingTadabbur = it },
-                                            onSelectBook = onSelectBook,
-                                            onMarkStoppedHere = { onMarkStoppedAyah(refSurah.number, refAyah.numberInSurah) },
-                                            onPlayAyah = { onPlayAyah(refSurah.number, refAyah.numberInSurah) },
-                                            onToggleBookmark = { onToggleBookmark(refSurah.number, refAyah.numberInSurah) },
-                                            onAddJournal = { journalTarget = refSurah to refAyah }
-                                        )
-                                    }
-                                } else {
-                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = "اضغط على أي آية في الصفحة لعرض التدبر الموثّق من الكتب الثمانية هنا",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = palette.mutedInk,
-                                            textAlign = TextAlign.Center,
-                                            modifier = Modifier.padding(24.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    else -> {
-                        // Single-Page RTL Pager (Phones & Portrait Tablets/Foldables — 604 Pages)
-                        HorizontalPager(
-                            state = singlePagerState,
-                            modifier = Modifier.fillMaxSize().then(quranPinchMod)
-                        ) { idx ->
-                            val pageInfo = content.pageByNumber(idx + 1)
-                            if (pageInfo != null) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 12.dp, vertical = 10.dp)
-                                ) {
-                                    MushafSinglePageCanvas(
-                                        pageInfo = pageInfo,
-                                        bismillah = content.quran.bismillah,
-                                        palette = palette,
-                                        fontSizeSp = liveFontSizeSp,
-                                        stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
-                                        stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
-                                        playingSurah = audioState.currentSurahNumber,
-                                        playingAyah = audioState.currentAyahNumber,
-                                        selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
-                                        selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
-                                        onTapAyah = { s, a -> onInspectAyah(s, a) }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                FontZoomIndicatorPill(
-                    visible = isPinchingQuran || isPinchingTadabbur,
-                    fontSizeSp = if (isPinchingTadabbur) liveTadabburFontSp else liveFontSizeSp,
-                    label = if (isPinchingTadabbur) "خط التدبر" else "خط المصحف",
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 14.dp)
-                )
-            }
-
-            // Compact Bottom Page Scrubber Hint
+        // ─── FLOATING AUTO-HIDE BOTTOM SCRUBBER & QUICK ACTIONS BAR ───
+        AnimatedVisibility(
+            visible = barsVisible,
+            enter = slideInVertically { it } + fadeIn(),
+            exit = slideOutVertically { it } + fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
             Surface(
-                color = palette.surface,
-                border = BorderStroke(0.5.dp, palette.border)
+                color = (if (palette.isDark) TadabburColors.NightSurface else TadabburColors.EmeraldDark).copy(alpha = 0.94f),
+                shadowElevation = 8.dp
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .navigationBarsPadding()
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(
-                        text = "اسحب لتقليب الصفحات • قرّب بإصبعين للخط • اضغط آية للتدبر ⚑",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.mutedInk
-                    )
-                    Text(
-                        text = "ص ${ArabicNormalizer.toArabicDigits(currentPageNumber)}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = palette.gold
-                    )
+                    // Quick Page Slider (1..604)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "١",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.75f)
+                        )
+                        Slider(
+                            value = currentPageNumber.toFloat(),
+                            onValueChange = { value ->
+                                keepBarsAlive()
+                                navigateToPage(value.toInt(), animate = false)
+                            },
+                            valueRange = 1f..totalPages.toFloat(),
+                            modifier = Modifier.weight(1f),
+                            colors = SliderDefaults.colors(
+                                thumbColor = TadabburColors.GoldPrimary,
+                                activeTrackColor = TadabburColors.GoldPrimary,
+                                inactiveTrackColor = Color.White.copy(alpha = 0.25f)
+                            )
+                        )
+                        Text(
+                            text = ArabicNormalizer.toArabicDigits(totalPages),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.75f)
+                        )
+                    }
+
+                    // Page Turn Controls + Quick Page Tadabbur Button
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(
+                            onClick = {
+                                keepBarsAlive()
+                                navigateToPage(currentPageNumber - if (isDualSpread) 2 else 1)
+                            },
+                            enabled = currentPageNumber > 1,
+                            colors = ButtonDefaults.textButtonColors(contentColor = Color.White)
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("السابقة", style = MaterialTheme.typography.labelMedium)
+                        }
+
+                        FilledTonalButton(
+                            onClick = {
+                                keepBarsAlive()
+                                val seg = activePageInfo?.segments?.firstOrNull()
+                                val ayah = seg?.ayahs?.firstOrNull()
+                                if (seg != null && ayah != null) {
+                                    onInspectAyah(seg.surah.number, ayah.numberInSurah)
+                                }
+                            },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = TadabburColors.GoldPrimary.copy(alpha = 0.22f),
+                                contentColor = TadabburColors.GoldPrimary
+                            )
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("تدبر الصفحة (مطوّلاً على أي آية)", style = MaterialTheme.typography.labelSmall)
+                        }
+
+                        TextButton(
+                            onClick = {
+                                keepBarsAlive()
+                                navigateToPage(currentPageNumber + if (isDualSpread) 2 else 1)
+                            },
+                            enabled = currentPageNumber < totalPages,
+                            colors = ButtonDefaults.textButtonColors(contentColor = Color.White)
+                        ) {
+                            Text("التالية", style = MaterialTheme.typography.labelMedium)
+                            Spacer(Modifier.width(4.dp))
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, modifier = Modifier.size(16.dp))
+                        }
+                    }
                 }
             }
         }
 
-        // Bottom Sheet for Ayah Inspection (used on Phone & Dual-Spread modes; Split mode renders inline!)
+        // Bottom Sheet for Ayah Inspection (opened via Long-Press on any Ayah or "تدبر الصفحة" button)
         val inspectedRef = uiState.comparedAyahRef
         if (!isSplitTadabbur && inspectedRef != null) {
             val s = content.quran.surahs.getOrNull(inspectedRef.surah - 1)
@@ -592,15 +815,7 @@ fun MushafPageScreen(
                     Button(
                         onClick = {
                             val target = pageInput.toIntOrNull()?.coerceIn(1, totalPages)
-                            if (target != null) {
-                                scope.launch {
-                                    if (isDualSpread) {
-                                        spreadPagerState.scrollToPage((target - 1) / 2)
-                                    } else {
-                                        singlePagerState.scrollToPage(target - 1)
-                                    }
-                                }
-                            }
+                            if (target != null) navigateToPage(target, animate = false)
                             showJumpDialog = false
                         }
                     ) { Text("انتقال") }
@@ -695,7 +910,6 @@ fun MushafPageScreen(
     }
 }
 
-@Suppress("DEPRECATION")
 @Composable
 private fun MushafSinglePageCanvas(
     pageInfo: MushafPageInfo,
@@ -708,148 +922,167 @@ private fun MushafSinglePageCanvas(
     playingAyah: Int?,
     selectedSurah: Int?,
     selectedAyah: Int?,
-    onTapAyah: (Int, Int) -> Unit
+    tapSelectsAyah: Boolean,
+    onToggleBars: () -> Unit,
+    onInspectAyah: (Int, Int) -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        shape = RoundedCornerShape(18.dp),
-        color = palette.surface,
-        border = BorderStroke(1.5.dp, palette.gold.copy(alpha = 0.55f)),
-        shadowElevation = 2.dp
+    val haptics = LocalHapticFeedback.current
+
+    // Ultra-clean, distraction-free full-bleed Mushaf paper with quiet top/bottom metadata
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.surface)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onToggleBars() })
+            }
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
+        // Subtle minimalist Madinah header (no heavy borders!)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "سورة ${pageInfo.primarySurahName}",
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.gold.copy(alpha = 0.85f)
+            )
+            Text(
+                text = "الجزء ${ArabicNormalizer.toArabicDigits(pageInfo.juzNumber)}",
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.gold.copy(alpha = 0.85f)
+            )
+        }
+        HorizontalDivider(
+            thickness = 0.6.dp,
+            color = palette.gold.copy(alpha = 0.28f)
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        // Scrollable Verses: Single tap toggles overlay bars; Long press on any Ayah opens 8-Book Tadabbur!
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(10.dp)
-                .border(0.8.dp, palette.border, RoundedCornerShape(12.dp))
-                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Page Header (Madinah Mushaf style)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "سورة ${pageInfo.primarySurahName}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = palette.gold
-                )
-                Text(
-                    text = "الجزء ${ArabicNormalizer.toArabicDigits(pageInfo.juzNumber)}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = palette.gold
-                )
-            }
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 6.dp),
-                color = palette.gold.copy(alpha = 0.35f)
-            )
-
-            // Scrollable Page Verses with Clickable Ayah Spans
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                pageInfo.segments.forEach { seg ->
-                    if (seg.startsHere) {
-                        SurahOrnamentalBanner(
-                            surah = seg.surah,
-                            bismillah = bismillah,
-                            compact = true
-                        )
-                    }
-
-                    val annotated = remember(
-                        seg,
-                        stoppedSurah,
-                        stoppedAyah,
-                        playingSurah,
-                        playingAyah,
-                        selectedSurah,
-                        selectedAyah,
-                        palette
-                    ) {
-                        buildAnnotatedString {
-                            seg.ayahs.forEach { ayah ->
-                                val tag = "${seg.surah.number}:${ayah.numberInSurah}"
-                                val isStop = stoppedSurah == seg.surah.number && stoppedAyah == ayah.numberInSurah
-                                val isPlaying = playingSurah == seg.surah.number && playingAyah == ayah.numberInSurah
-                                val isSelected = selectedSurah == seg.surah.number && selectedAyah == ayah.numberInSurah
-                                val bg = when {
-                                    isPlaying -> palette.highlightAyahBg
-                                    isStop -> palette.stoppedAyahBg
-                                    isSelected -> palette.highlightAyahBg.copy(alpha = 0.65f)
-                                    else -> Color.Transparent
-                                }
-                                pushStringAnnotation(tag = "AYAH", annotation = tag)
-                                withStyle(
-                                    SpanStyle(
-                                        color = if (isPlaying) palette.accent else palette.ink,
-                                        background = bg
-                                    )
-                                ) {
-                                    append(ayah.textUthmani)
-                                }
-                                withStyle(
-                                    SpanStyle(
-                                        color = if (isStop) TadabburColors.GoldDark else palette.gold,
-                                        background = bg
-                                    )
-                                ) {
-                                    if (isStop) append(" ⚑")
-                                    append(ArabicNormalizer.ayahEndOrnament(ayah.numberInSurah))
-                                }
-                                pop()
-                            }
-                        }
-                    }
-
-                    ClickableText(
-                        text = annotated,
-                        style = TextStyle(
-                            fontFamily = QuranFontFamily,
-                            fontSize = fontSizeSp.sp,
-                            lineHeight = (fontSizeSp * 1.92f).sp,
-                            textAlign = TextAlign.Justify,
-                            color = palette.ink
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = { offset ->
-                            annotated.getStringAnnotations(tag = "AYAH", start = offset, end = offset)
-                                .firstOrNull()?.let { ann ->
-                                    val parts = ann.item.split(":")
-                                    val s = parts.getOrNull(0)?.toIntOrNull()
-                                    val a = parts.getOrNull(1)?.toIntOrNull()
-                                    if (s != null && a != null) onTapAyah(s, a)
-                                }
-                        }
+            pageInfo.segments.forEach { seg ->
+                if (seg.startsHere) {
+                    SurahOrnamentalBanner(
+                        surah = seg.surah,
+                        bismillah = bismillah,
+                        compact = true
                     )
                 }
-            }
 
-            // Bottom Ornamental Page Number
-            HorizontalDivider(
-                modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
-                color = palette.gold.copy(alpha = 0.3f)
-            )
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = palette.surfaceVariant,
-                    border = BorderStroke(1.dp, palette.gold.copy(alpha = 0.45f))
+                val annotated = remember(
+                    seg,
+                    stoppedSurah,
+                    stoppedAyah,
+                    playingSurah,
+                    playingAyah,
+                    selectedSurah,
+                    selectedAyah,
+                    palette
                 ) {
-                    Text(
-                        text = "﴿ ${ArabicNormalizer.toArabicDigits(pageInfo.pageNumber)} ﴾",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = palette.gold,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 2.dp)
-                    )
+                    buildAnnotatedString {
+                        seg.ayahs.forEach { ayah ->
+                            val tag = "${seg.surah.number}:${ayah.numberInSurah}"
+                            val isStop = stoppedSurah == seg.surah.number && stoppedAyah == ayah.numberInSurah
+                            val isPlaying = playingSurah == seg.surah.number && playingAyah == ayah.numberInSurah
+                            val isSelected = selectedSurah == seg.surah.number && selectedAyah == ayah.numberInSurah
+                            val bg = when {
+                                isPlaying -> palette.highlightAyahBg
+                                isStop -> palette.stoppedAyahBg
+                                isSelected -> palette.highlightAyahBg.copy(alpha = 0.55f)
+                                else -> Color.Transparent
+                            }
+                            pushStringAnnotation(tag = "AYAH", annotation = tag)
+                            withStyle(
+                                SpanStyle(
+                                    color = if (isPlaying) palette.accent else palette.ink,
+                                    background = bg
+                                )
+                            ) {
+                                append(ayah.textUthmani)
+                            }
+                            withStyle(
+                                SpanStyle(
+                                    color = if (isStop) TadabburColors.GoldDark else palette.gold,
+                                    background = bg
+                                )
+                            ) {
+                                if (isStop) append(" ⚑")
+                                append(ArabicNormalizer.ayahEndOrnament(ayah.numberInSurah))
+                            }
+                            pop()
+                        }
+                    }
                 }
+
+                var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+
+                fun findAyahAt(offset: androidx.compose.ui.geometry.Offset): Pair<Int, Int>? {
+                    val res = layoutResult ?: return null
+                    val charIndex = res.getOffsetForPosition(offset)
+                    val ann = annotated.getStringAnnotations(tag = "AYAH", start = charIndex, end = charIndex)
+                        .firstOrNull() ?: return null
+                    val parts = ann.item.split(":")
+                    val s = parts.getOrNull(0)?.toIntOrNull()
+                    val a = parts.getOrNull(1)?.toIntOrNull()
+                    return if (s != null && a != null) s to a else null
+                }
+
+                BasicText(
+                    text = annotated,
+                    style = TextStyle(
+                        fontFamily = QuranFontFamily,
+                        fontSize = fontSizeSp.sp,
+                        lineHeight = (fontSizeSp * 1.92f).sp,
+                        textAlign = TextAlign.Justify,
+                        color = palette.ink
+                    ),
+                    onTextLayout = { layoutResult = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .pointerInput(annotated, tapSelectsAyah) {
+                            detectTapGestures(
+                                onTap = { pos ->
+                                    if (tapSelectsAyah) {
+                                        val hit = findAyahAt(pos)
+                                        if (hit != null) onInspectAyah(hit.first, hit.second) else onToggleBars()
+                                    } else {
+                                        onToggleBars()
+                                    }
+                                },
+                                onLongPress = { pos ->
+                                    val hit = findAyahAt(pos)
+                                    if (hit != null) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onInspectAyah(hit.first, hit.second)
+                                    }
+                                }
+                            )
+                        }
+                )
             }
+        }
+
+        // Quiet minimal bottom page number
+        Spacer(Modifier.height(4.dp))
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "﴿ ${ArabicNormalizer.toArabicDigits(pageInfo.pageNumber)} ﴾",
+                style = MaterialTheme.typography.labelMedium,
+                color = palette.gold.copy(alpha = 0.85f)
+            )
         }
     }
 }

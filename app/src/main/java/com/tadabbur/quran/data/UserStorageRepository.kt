@@ -54,8 +54,14 @@ class UserStorageRepository(private val context: Context) {
         readJsonOrDefault(settingsFile) { AppSettings() }
     }
 
+    private val fileLock = Any()
+
     suspend fun saveSettings(settings: AppSettings) = withContext(Dispatchers.IO) {
         writeJsonAtomic(settingsFile, settings)
+    }
+
+    fun saveSettingsBlocking(settings: AppSettings) {
+        runCatching { writeJsonAtomic(settingsFile, settings) }
     }
 
     /**
@@ -95,18 +101,22 @@ class UserStorageRepository(private val context: Context) {
     }
 
     private inline fun <reified T> readJsonOrDefault(file: File, defaultProvider: () -> T): T {
-        if (!file.exists()) return defaultProvider()
-        return runCatching {
-            json.decodeFromString<T>(file.readText(Charsets.UTF_8))
-        }.getOrElse { defaultProvider() }
+        return synchronized(fileLock) {
+            if (!file.exists()) return@synchronized defaultProvider()
+            runCatching {
+                json.decodeFromString<T>(file.readText(Charsets.UTF_8))
+            }.getOrElse { defaultProvider() }
+        }
     }
 
     private inline fun <reified T> writeJsonAtomic(file: File, data: T) {
-        val temp = File(file.parentFile, "${file.name}.tmp")
-        temp.writeText(json.encodeToString(data), Charsets.UTF_8)
-        if (!temp.renameTo(file)) {
-            file.writeText(temp.readText(Charsets.UTF_8), Charsets.UTF_8)
-            temp.delete()
+        synchronized(fileLock) {
+            val temp = File(file.parentFile, "${file.name}.tmp")
+            temp.writeText(json.encodeToString(data), Charsets.UTF_8)
+            if (!temp.renameTo(file)) {
+                file.writeText(temp.readText(Charsets.UTF_8), Charsets.UTF_8)
+                temp.delete()
+            }
         }
     }
 }

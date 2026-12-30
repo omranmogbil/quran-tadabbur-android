@@ -16,8 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tadabbur.quran.model.ReaderMode
@@ -54,6 +57,18 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val audioState by viewModel.audioState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // Guarantee settings (last page, last ayah, font sizes, theme) are flushed to disk on background/exit
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                viewModel.flushSettingsNow()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(uiState.statusToast) {
         val msg = uiState.statusToast
@@ -79,9 +94,11 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
             val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE ||
                 configuration.screenWidthDp > configuration.screenHeightDp
             val useNavigationRail = isLandscape && maxWidth >= 600.dp && readerDest == null
+            val isImmersiveMushaf = readerDest is ReaderDestination.PageView
 
             Scaffold(
                 snackbarHost = { SnackbarHost(snackbarHostState) },
+                contentWindowInsets = if (isImmersiveMushaf) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
                 bottomBar = {
                     Column {
                         MiniAudioPlayerBar(
@@ -244,7 +261,8 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                     onAdjustFont = { viewModel.adjustFontSize(it) },
                                     onSetFontSize = { viewModel.setFontSize(it) },
                                     onAdjustTadabburFont = { viewModel.adjustTadabburFontSize(it) },
-                                    onSetTadabburFontSize = { viewModel.setTadabburFontSize(it) }
+                                    onSetTadabburFontSize = { viewModel.setTadabburFontSize(it) },
+                                    onVisibleAyahChanged = { s, a -> viewModel.updateVisibleAyah(s, a) }
                                 )
                             }
 

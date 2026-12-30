@@ -171,6 +171,8 @@ data class AppSettings(
     val lastSurahNumber: Int = 1,
     val lastAyahNumber: Int = 1,
     val lastPageNumber: Int = 1,
+    val lastDestinationType: String = "NONE", // "NONE", "PAGE", "SURAH"
+    val lastActiveTab: String = "HOME",
     val stoppedAyah: StoppedAyahMarker? = null,
     val recentStops: List<StoppedAyahMarker> = emptyList(),
     val selectedBookId: String = "tadabbur_wa_amal",

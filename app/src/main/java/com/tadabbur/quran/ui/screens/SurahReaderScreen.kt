@@ -81,7 +81,8 @@ fun SurahReaderScreen(
     onAdjustFont: (Float) -> Unit,
     onSetFontSize: (Float) -> Unit,
     onAdjustTadabburFont: (Float) -> Unit,
-    onSetTadabburFontSize: (Float) -> Unit
+    onSetTadabburFontSize: (Float) -> Unit,
+    onVisibleAyahChanged: (Int, Int) -> Unit
 ) {
     val surah = content.quran.surahs.getOrNull(surahNumber - 1) ?: return
     val relatedLectures = remember(surahNumber, uiState.allLectures) {
@@ -120,6 +121,23 @@ fun SurahReaderScreen(
                 val blockIdx = passageBlocks.indexOfFirst { targetAyah in it.startAyah..it.endAyah }
                 if (blockIdx >= 0) {
                     listState.scrollToItem(blockIdx + 2)
+                }
+            }
+        }
+    }
+
+    // Automatically remember the visible Ayah as the user scrolls so restart resumes right here!
+    LaunchedEffect(listState, surahNumber, isAyahByAyahMode, passageBlocks) {
+        snapshotFlow { listState.firstVisibleItemIndex }.collect { idx ->
+            val contentIdx = idx - 2
+            if (contentIdx >= 0) {
+                val visibleAyah = if (isAyahByAyahMode) {
+                    surah.ayahs.getOrNull(contentIdx)?.numberInSurah
+                } else {
+                    passageBlocks.getOrNull(contentIdx)?.startAyah
+                }
+                if (visibleAyah != null) {
+                    onVisibleAyahChanged(surahNumber, visibleAyah)
                 }
             }
         }
