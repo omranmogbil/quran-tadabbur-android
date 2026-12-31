@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -19,6 +21,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -255,7 +259,8 @@ fun PageRelevantLecturesCompactRow(
     relevant: RelevantLectures,
     scholars: List<ScholarProfile>,
     onShowAll: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onHorizontalTouchActive: ((Boolean) -> Unit)? = null
 ) {
     if (relevant.isEmpty) return
     val context = LocalContext.current
@@ -264,7 +269,32 @@ fun PageRelevantLecturesCompactRow(
         (relevant.ayahSpecific + relevant.wholeSurah).take(8)
     }
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    DisposableEffect(onHorizontalTouchActive) {
+        onDispose { onHorizontalTouchActive?.invoke(false) }
+    }
+
+    val touchGuardModifier = if (onHorizontalTouchActive != null) {
+        Modifier.pointerInput(onHorizontalTouchActive) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                onHorizontalTouchActive(true)
+                try {
+                    do {
+                        val ev = awaitPointerEvent(pass = PointerEventPass.Initial)
+                    } while (ev.changes.any { it.pressed })
+                } finally {
+                    onHorizontalTouchActive(false)
+                }
+            }
+        }
+    } else Modifier
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(touchGuardModifier),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

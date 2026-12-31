@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.SpanStyle
@@ -221,22 +222,30 @@ fun SurahReaderScreen(
         }
     }
 
-    // Clean RTL horizontal swipe to turn to next/previous Surah without interfering with vertical scroll or pinch!
+    // Clean RTL horizontal swipe to turn to next/previous Surah ONLY when the gesture did not
+    // start inside a horizontal child strip (e.g., videos LazyRow) and was not consumed by any child!
+    var touchInHorizontalStrip by remember { mutableStateOf(false) }
+    val latestBarsVisible by rememberUpdatedState(barsVisible)
     val surahSwipeMod = Modifier.pointerInput(surahNumber) {
         val thresholdPx = 100.dp.toPx()
         awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
             val startPos = down.position
             var maxPointers = 1
             var lastPos = startPos
+            var blockedByChild = touchInHorizontalStrip
             do {
-                val ev = awaitPointerEvent(pass = PointerEventPass.Initial)
+                val ev = awaitPointerEvent(pass = PointerEventPass.Final)
+                if (touchInHorizontalStrip) blockedByChild = true
+                if (ev.changes.any { it.isConsumed && it.positionChanged() }) {
+                    blockedByChild = true
+                }
                 val pressed = ev.changes.count { it.pressed }
                 if (pressed > maxPointers) maxPointers = pressed
                 ev.changes.firstOrNull { it.id == down.id }?.let { lastPos = it.position }
             } while (ev.changes.any { it.pressed })
 
-            if (maxPointers == 1) {
+            if (maxPointers == 1 && !blockedByChild && !latestBarsVisible) {
                 val dx = lastPos.x - startPos.x
                 val dy = lastPos.y - startPos.y
                 if (abs(dx) > thresholdPx && abs(dx) > abs(dy) * 1.8f) {
@@ -255,7 +264,6 @@ fun SurahReaderScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.background)
-            .then(surahSwipeMod)
     ) {
         val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE ||
             configuration.screenWidthDp > configuration.screenHeightDp
@@ -299,7 +307,9 @@ fun SurahReaderScreen(
             ) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.weight(if (isWideScreen && uiState.comparedAyahRef != null) 0.56f else 1f),
+                    modifier = Modifier
+                        .weight(if (isWideScreen && uiState.comparedAyahRef != null) 0.56f else 1f)
+                        .then(surahSwipeMod),
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
@@ -352,7 +362,8 @@ fun SurahReaderScreen(
                             PageRelevantLecturesCompactRow(
                                 relevant = relevantLectures,
                                 scholars = content.scholars,
-                                onShowAll = { showPageLecturesSheet = true }
+                                onShowAll = { showPageLecturesSheet = true },
+                                onHorizontalTouchActive = { touchInHorizontalStrip = it }
                             )
                         }
                     }
