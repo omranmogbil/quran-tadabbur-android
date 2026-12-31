@@ -14,8 +14,8 @@ android {
         applicationId = "com.tadabbur.quran"
         minSdk = 24
         targetSdk = 35
-        versionCode = 10
-        versionName = "3.1.1"
+        versionCode = 11
+        versionName = "3.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

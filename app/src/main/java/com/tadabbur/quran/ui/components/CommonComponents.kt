@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,8 +24,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -38,6 +44,7 @@ import com.tadabbur.quran.data.BundledContent
 import com.tadabbur.quran.model.Ayah
 import com.tadabbur.quran.model.JournalEntry
 import com.tadabbur.quran.model.MethodologyStage
+import com.tadabbur.quran.model.ReadingTheme
 import com.tadabbur.quran.model.ScholarProfile
 import com.tadabbur.quran.model.SourcesManifest
 import com.tadabbur.quran.model.Surah
@@ -45,7 +52,9 @@ import com.tadabbur.quran.model.TadabburBookMeta
 import com.tadabbur.quran.model.TadabburPassage
 import com.tadabbur.quran.ui.theme.EditorialFontFamily
 import com.tadabbur.quran.ui.theme.QuranFontFamily
+import com.tadabbur.quran.ui.theme.ReaderPalette
 import com.tadabbur.quran.ui.theme.TadabburColors
+import com.tadabbur.quran.ui.theme.toPalette
 
 @Composable
 fun BookSelectorStrip(
@@ -771,78 +780,309 @@ fun SurahOrnamentalBanner(
     surah: Surah,
     bismillah: String,
     compact: Boolean = false,
+    palette: ReaderPalette? = null,
     modifier: Modifier = Modifier
 ) {
+    val activePalette = palette ?: ReadingTheme.PARCHMENT.toPalette()
+    val bannerHeight = if (compact) 46.dp else 56.dp
+
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (compact) {
-            // Traditional calm Madinah Mushaf golden cartouche (no loud dark green bar!)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(TadabburColors.GoldPrimary.copy(alpha = 0.14f))
-                    .border(1.dp, TadabburColors.GoldDark.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-                    .padding(vertical = 6.dp, horizontal = 14.dp),
-                contentAlignment = Alignment.Center
+        // Authentic vector illuminated Madinah Mushaf Surah cartouche (crisp at all DPIs)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(bannerHeight),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                val primary = activePalette.bannerPrimary
+                val fillTint = activePalette.bannerSecondary
+                val paper = activePalette.surface
+                val strokeOuter = 1.25.dp.toPx()
+                val strokeInner = 0.75.dp.toPx()
+                val inset = 3.2.dp.toPx()
+                val corner = 6.dp.toPx()
+
+                // Soft tinted horizontal cartouche band
+                drawRoundRect(
+                    color = fillTint,
+                    topLeft = Offset(0f, 0f),
+                    size = Size(w, h),
+                    cornerRadius = CornerRadius(corner, corner)
+                )
+
+                // Outer & inner hairline rectangular borders
+                drawRoundRect(
+                    color = primary.copy(alpha = 0.85f),
+                    topLeft = Offset(strokeOuter / 2f, strokeOuter / 2f),
+                    size = Size(w - strokeOuter, h - strokeOuter),
+                    cornerRadius = CornerRadius(corner, corner),
+                    style = Stroke(width = strokeOuter)
+                )
+                drawRoundRect(
+                    color = primary.copy(alpha = 0.42f),
+                    topLeft = Offset(inset, inset),
+                    size = Size(w - inset * 2f, h - inset * 2f),
+                    cornerRadius = CornerRadius(corner * 0.6f, corner * 0.6f),
+                    style = Stroke(width = strokeInner)
+                )
+
+                // Subtle arabesque diamond motif across left & right wings
+                val wingStep = 14.dp.toPx()
+                val cy = h / 2f
+                val dR = (h * 0.24f).coerceAtMost(9.dp.toPx())
+                val medallionHalfW = (w * 0.30f).coerceIn(78.dp.toPx(), 132.dp.toPx())
+                val leftEnd = (w / 2f - medallionHalfW - 6.dp.toPx()).coerceAtLeast(inset + dR)
+                val rightStart = (w / 2f + medallionHalfW + 6.dp.toPx()).coerceAtMost(w - inset - dR)
+
+                fun drawWingDiamonds(startX: Float, endX: Float) {
+                    var x = startX + dR + 4.dp.toPx()
+                    while (x + dR < endX) {
+                        val p = Path().apply {
+                            moveTo(x, cy - dR)
+                            lineTo(x + dR * 0.85f, cy)
+                            lineTo(x, cy + dR)
+                            lineTo(x - dR * 0.85f, cy)
+                            close()
+                        }
+                        drawPath(p, color = primary.copy(alpha = 0.16f))
+                        drawPath(p, color = primary.copy(alpha = 0.42f), style = Stroke(width = 0.7.dp.toPx()))
+                        drawCircle(
+                            color = primary.copy(alpha = 0.55f),
+                            radius = 1.3.dp.toPx(),
+                            center = Offset(x, cy)
+                        )
+                        x += wingStep
+                    }
+                }
+                drawWingDiamonds(inset + 2.dp.toPx(), leftEnd)
+                drawWingDiamonds(rightStart, w - inset - 2.dp.toPx())
+
+                // Centered scalloped / pointed Mushaf medallion filled with clean page surface
+                val cx = w / 2f
+                val mTop = 2.5.dp.toPx()
+                val mBot = h - 2.5.dp.toPx()
+                val mLeft = cx - medallionHalfW
+                val mRight = cx + medallionHalfW
+                val tipOffset = 10.dp.toPx()
+
+                val medallion = Path().apply {
+                    moveTo(mLeft, cy)
+                    cubicTo(mLeft + tipOffset, mTop, mLeft + tipOffset * 2.2f, mTop, cx, mTop)
+                    cubicTo(mRight - tipOffset * 2.2f, mTop, mRight - tipOffset, mTop, mRight, cy)
+                    cubicTo(mRight - tipOffset, mBot, mRight - tipOffset * 2.2f, mBot, cx, mBot)
+                    cubicTo(mLeft + tipOffset * 2.2f, mBot, mLeft + tipOffset, mBot, mLeft, cy)
+                    close()
+                }
+                drawPath(medallion, color = paper)
+                drawPath(medallion, color = primary.copy(alpha = 0.9f), style = Stroke(width = 1.25.dp.toPx()))
+
+                // Small decorative dots flanking the medallion tips
+                drawCircle(color = primary.copy(alpha = 0.75f), radius = 2.dp.toPx(), center = Offset(mLeft - 4.dp.toPx(), cy))
+                drawCircle(color = primary.copy(alpha = 0.75f), radius = 2.dp.toPx(), center = Offset(mRight + 4.dp.toPx(), cy))
+            }
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.padding(horizontal = 24.dp)
             ) {
                 Text(
-                    text = "✦  ${surah.name}  ✦",
+                    text = surah.name,
                     fontFamily = EditorialFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 19.sp,
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center
+                    fontSize = if (compact) 18.sp else 21.sp,
+                    color = activePalette.bannerText,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
                 )
-            }
-        } else {
-            val gradient = Brush.horizontalGradient(
-                colors = listOf(
-                    TadabburColors.EmeraldDark,
-                    TadabburColors.EmeraldPrimary,
-                    TadabburColors.EmeraldDark
-                )
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(gradient)
-                    .border(1.3.dp, TadabburColors.GoldPrimary.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
-                    .padding(vertical = 14.dp, horizontal = 14.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (!compact) {
                     Text(
-                        text = surah.name,
-                        fontFamily = EditorialFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 26.sp,
-                        color = Color(0xFFFAF3E0),
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "${surah.revelationArabic}  •  ${ArabicNormalizer.toArabicDigits(surah.ayahCount)} آية  •  الجزء ${ArabicNormalizer.toArabicDigits(surah.startJuz)}  •  ص ${ArabicNormalizer.toArabicDigits(surah.startPage)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = TadabburColors.GoldPrimary
+                        text = "${surah.revelationArabic} • ${ArabicNormalizer.toArabicDigits(surah.ayahCount)} آية • ص ${ArabicNormalizer.toArabicDigits(surah.startPage)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = activePalette.metaInk,
+                        maxLines = 1
                     )
                 }
             }
         }
 
         if (surah.number != 1 && surah.number != 9) {
-            Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
+            Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
             Text(
                 text = bismillah,
                 fontFamily = QuranFontFamily,
-                fontSize = if (compact) 20.sp else 24.sp,
-                color = MaterialTheme.colorScheme.primary,
+                fontSize = if (compact) 21.sp else 24.sp,
+                color = activePalette.ink,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
+        }
+    }
+}
+
+/**
+ * Optional delicate double-hairline Mushaf page frame with corner diamond accents
+ * (matches the optional classic green/Madani printed Mushaf margin border).
+ */
+@Composable
+fun MushafPageFrameOverlay(
+    showFrame: Boolean,
+    palette: ReaderPalette,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(modifier = modifier) {
+        if (showFrame) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val outerPad = 5.dp.toPx()
+                val innerPad = 8.5.dp.toPx()
+                val strokeColor = palette.frameStroke
+                val w = size.width
+                val h = size.height
+
+                drawRoundRect(
+                    color = strokeColor.copy(alpha = 0.78f),
+                    topLeft = Offset(outerPad, outerPad),
+                    size = Size(w - outerPad * 2f, h - outerPad * 2f),
+                    cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+                    style = Stroke(width = 1.2.dp.toPx())
+                )
+                drawRoundRect(
+                    color = strokeColor.copy(alpha = 0.36f),
+                    topLeft = Offset(innerPad, innerPad),
+                    size = Size(w - innerPad * 2f, h - innerPad * 2f),
+                    cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+                    style = Stroke(width = 0.65.dp.toPx())
+                )
+
+                // Subtle corner diamonds
+                val cR = 2.6.dp.toPx()
+                val corners = listOf(
+                    Offset(outerPad, outerPad),
+                    Offset(w - outerPad, outerPad),
+                    Offset(outerPad, h - outerPad),
+                    Offset(w - outerPad, h - outerPad)
+                )
+                corners.forEach { c ->
+                    drawCircle(color = strokeColor.copy(alpha = 0.85f), radius = cR, center = c)
+                }
+            }
+        }
+        content()
+    }
+}
+
+/**
+ * Visual 5-Theme Printed Mushaf Colorway Picker (shows paper color + cartouche tint + ink preview).
+ */
+@Composable
+fun MushafThemeSwatchPicker(
+    selectedTheme: ReadingTheme,
+    onSelectTheme: (ReadingTheme) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        items(ReadingTheme.entries, key = { it.name }) { theme ->
+            val p = theme.toPalette()
+            val selected = theme == selectedTheme
+            Column(
+                modifier = Modifier
+                    .width(86.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable { onSelectTheme(theme) }
+                    .border(
+                        width = if (selected) 2.dp else 1.dp,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                        shape = RoundedCornerShape(14.dp)
+                    )
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                // Mini Mushaf page thumbnail
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(p.surface)
+                        .border(0.8.dp, p.frameStroke.copy(alpha = 0.55f), RoundedCornerShape(9.dp))
+                        .padding(6.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        // Mini Surah cartouche bar
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(p.bannerSecondary)
+                                .border(0.8.dp, p.bannerPrimary, RoundedCornerShape(3.dp))
+                        )
+                        // Mini Quran lines preview
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(2.5.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(p.ink.copy(alpha = 0.65f))
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(0.78f)
+                                    .height(2.5.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(p.ink.copy(alpha = 0.5f))
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(0.9f)
+                                    .height(2.5.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(p.ayahRosette.copy(alpha = 0.7f))
+                            )
+                        }
+                    }
+                    if (selected) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(15.dp)
+                        )
+                    }
+                }
+                Text(
+                    text = theme.labelAr,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                    ),
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }

@@ -112,7 +112,11 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                         )
 
                         if (readerDest == null && !useNavigationRail) {
-                            NavigationBar {
+                            HorizontalDivider(thickness = 0.8.dp, color = MaterialTheme.colorScheme.outline)
+                            NavigationBar(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                tonalElevation = 0.dp
+                            ) {
                                 MainTab.entries.forEach { tab ->
                                     NavigationBarItem(
                                         selected = uiState.activeTab == tab,
@@ -124,7 +128,14 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                                 style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1
                                             )
-                                        }
+                                        },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     )
                                 }
                             }
@@ -139,7 +150,9 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                 ) {
                     // Adaptive RTL NavigationRail on Tablets & Unfolded Foldables
                     if (useNavigationRail) {
-                        NavigationRail {
+                        NavigationRail(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ) {
                             Spacer(Modifier.height(12.dp))
                             MainTab.entries.forEach { tab ->
                                 NavigationRailItem(
@@ -152,10 +165,18 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                             style = MaterialTheme.typography.labelSmall,
                                             maxLines = 1
                                         )
-                                    }
+                                    },
+                                    colors = NavigationRailItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 )
                             }
                         }
+                        VerticalDivider(thickness = 0.8.dp, color = MaterialTheme.colorScheme.outline)
                     }
 
                     Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -169,7 +190,7 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                     ) {
                                         CircularProgressIndicator()
                                         Text(
-                                            text = "جاري تحميل المصحف والكتب الثمانية الموثّقة...",
+                                            text = "جاري تحميل المصحف ومكتبة التدبر الموثّقة...",
                                             style = MaterialTheme.typography.titleMedium
                                         )
                                     }
@@ -217,6 +238,7 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                         viewModel.saveJournalEntry(null, s, a, bookId, title, body, action)
                                     },
                                     onSetTheme = { viewModel.setReadingTheme(it) },
+                                    onSetShowPageFrame = { viewModel.setShowMushafPageFrame(it) },
                                     onAdjustFont = { viewModel.adjustFontSize(it) },
                                     onSetFontSize = { viewModel.setFontSize(it) },
                                     onAdjustTadabburFont = { viewModel.adjustTadabburFontSize(it) },
@@ -297,12 +319,9 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                         onOpenScholarLectures = { viewModel.openLecturesForScholar(it) },
                                         onOpenSourcesVerification = { viewModel.setShowSourcesVerification(true) },
                                         onCycleTheme = {
-                                            val next = when (uiState.settings.readingTheme) {
-                                                ReadingTheme.PARCHMENT -> ReadingTheme.SEPIA
-                                                ReadingTheme.SEPIA -> ReadingTheme.NIGHT
-                                                ReadingTheme.NIGHT -> ReadingTheme.PARCHMENT
-                                            }
-                                            viewModel.setReadingTheme(next)
+                                            val all = ReadingTheme.entries
+                                            val nextIdx = (all.indexOf(uiState.settings.readingTheme) + 1) % all.size
+                                            viewModel.setReadingTheme(all[nextIdx])
                                         }
                                     )
 

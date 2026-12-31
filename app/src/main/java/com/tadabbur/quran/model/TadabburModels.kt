@@ -156,9 +156,11 @@ data class StoppedAyahMarker(
 
 @Serializable
 enum class ReadingTheme(val labelAr: String) {
-    PARCHMENT("ورقي كلاسيكي"),
-    SEPIA("بني دافئ"),
-    NIGHT("ليلي زمردي")
+    PARCHMENT("المدينة السماوي"),
+    CLASSIC_GREEN("الأخضر الهادئ"),
+    SOFT_MAUVE("العنابي الهادئ"),
+    SEPIA("ورقي دافئ"),
+    NIGHT("ليلي مريح")
 }
 
 @Serializable
@@ -189,6 +191,7 @@ data class AppSettings(
     val quranFontSizeSp: Float = 25f,
     val tadabburFontSizeSp: Float = 16f,
     val readingTheme: ReadingTheme = ReadingTheme.PARCHMENT,
+    val showMushafPageFrame: Boolean = false,
     val selectedReciterId: String = "ar.alafasy",
     val completedLectureIds: Set<String> = emptySet(),
     val attachedLectureAudio: Map<String, String> = emptyMap(),

@@ -62,23 +62,19 @@ fun HomeScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Hero Banner + Stopped Ayah Resume Card
+        // Calm, Airy Sage-Olive Hero Card + Direct Last-Stopped Resume Actions
         item {
+            val heroBg = if (isDark) {
+                Brush.linearGradient(listOf(TadabburColors.NightSurfaceAlt, TadabburColors.NightSurface))
+            } else {
+                Brush.linearGradient(listOf(TadabburColors.EmeraldPrimary, TadabburColors.EmeraldDark))
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                TadabburColors.EmeraldDark,
-                                TadabburColors.EmeraldPrimary,
-                                Color(0xFF0A2C22)
-                            )
-                        )
-                    )
-                    .border(1.dp, TadabburColors.GoldPrimary.copy(alpha = 0.45f), RoundedCornerShape(24.dp))
-                    .padding(20.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(heroBg)
+                    .padding(18.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
@@ -86,72 +82,87 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Top
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Surface(
                                 modifier = Modifier.clickable(onClick = onOpenSourcesVerification),
                                 shape = RoundedCornerShape(20.dp),
-                                color = TadabburColors.GoldPrimary.copy(alpha = 0.22f)
+                                color = Color.White.copy(alpha = 0.16f)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.VerifiedUser,
                                         contentDescription = null,
-                                        tint = TadabburColors.GoldPrimary,
-                                        modifier = Modifier.size(14.dp)
+                                        tint = Color(0xFFF6E2A5),
+                                        modifier = Modifier.size(13.dp)
                                     )
                                     val offlineCount = content.manifest.books.count { uiState.isBookOffline(it) }
                                     Text(
-                                        text = "${ArabicNormalizer.toArabicDigits(offlineCount)} كتاباً موثّقاً أوفلاين (الأثر بالأسانيد + المفردات + التدبر)",
+                                        text = "${ArabicNormalizer.toArabicDigits(offlineCount)} كتاباً موثّقاً أوفلاين • تحقق SHA-256",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = TadabburColors.GoldPrimary
+                                        color = Color.White.copy(alpha = 0.94f)
                                     )
                                 }
                             }
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(2.dp))
                             Text(
                                 text = "تدبّر ومعايشة القرآن",
                                 fontFamily = EditorialFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 27.sp,
-                                color = Color(0xFFFAF6EE)
+                                fontSize = 26.sp,
+                                color = Color.White
                             )
                             Text(
-                                text = "معينك في تدبر كل آية: المجمل • المفردات ولماذا هذه الكلمة؟ • الأثر بأسانيده • والتدبر الذاتي",
+                                text = "مصحف هادئ مع تدبر متكامل لكل آية: المعنى والمفردات والأثر بأسانيده",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFD5E5DF)
+                                color = Color.White.copy(alpha = 0.86f)
                             )
                         }
-                        IconButton(
-                            onClick = onCycleTheme,
+                        Surface(
                             modifier = Modifier
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.12f))
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable(onClick = onCycleTheme),
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color.White.copy(alpha = 0.16f)
                         ) {
-                            Icon(
-                                imageVector = when (uiState.settings.readingTheme) {
-                                    ReadingTheme.PARCHMENT -> Icons.Rounded.LightMode
-                                    ReadingTheme.SEPIA -> Icons.Rounded.AutoStories
-                                    ReadingTheme.NIGHT -> Icons.Rounded.DarkMode
-                                },
-                                contentDescription = "تبديل مظهر القراءة",
-                                tint = TadabburColors.GoldPrimary
-                            )
+                            Column(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Icon(
+                                    imageVector = when (uiState.settings.readingTheme) {
+                                        ReadingTheme.PARCHMENT -> Icons.Rounded.Palette
+                                        ReadingTheme.CLASSIC_GREEN -> Icons.Rounded.Eco
+                                        ReadingTheme.SOFT_MAUVE -> Icons.Rounded.ColorLens
+                                        ReadingTheme.SEPIA -> Icons.Rounded.AutoStories
+                                        ReadingTheme.NIGHT -> Icons.Rounded.DarkMode
+                                    },
+                                    contentDescription = "تبديل ألوان المصحف",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = uiState.settings.readingTheme.labelAr.substringBefore(" "),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                    color = Color.White.copy(alpha = 0.92f)
+                                )
+                            }
                         }
                     }
 
-                    // Stopped Ayah / Last Read Card with 2 Direct Resume Buttons
+                    // Clean Flat Resume Card with 2 Direct Resume Buttons
                     if (resumeSurah != null) {
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = Color.White.copy(alpha = 0.13f),
-                            border = BorderStroke(1.dp, TadabburColors.GoldPrimary.copy(alpha = 0.45f))
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color.White.copy(alpha = if (isDark) 0.08f else 0.14f),
+                            border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.22f))
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                modifier = Modifier.fillMaxWidth().padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Row(
@@ -161,17 +172,18 @@ fun HomeScreen(
                                     Icon(
                                         imageVector = if (stopped != null) Icons.Rounded.Flag else Icons.AutoMirrored.Rounded.MenuBook,
                                         contentDescription = null,
-                                        tint = TadabburColors.GoldPrimary
+                                        tint = Color(0xFFF6E2A5),
+                                        modifier = Modifier.size(20.dp)
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = if (stopped != null) "آخر آية توقفت عندها (محفوظة ⚑)" else "متابعة القراءة الأخيرة",
+                                            text = if (stopped != null) "آخر آية توقفت عندها ⚑" else "متابعة القراءة الأخيرة",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFFD7E6E0)
+                                            color = Color.White.copy(alpha = 0.84f)
                                         )
                                         Text(
                                             text = "سورة ${resumeSurah.shortName} • الآية ${ArabicNormalizer.toArabicDigits(resumeAyahNum)} • صفحة ${ArabicNormalizer.toArabicDigits(resumePageNum)}",
-                                            style = MaterialTheme.typography.titleMedium,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                             color = Color.White
                                         )
                                     }
@@ -184,9 +196,10 @@ fun HomeScreen(
                                     Button(
                                         onClick = { onResumeStopped(true) },
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = TadabburColors.GoldPrimary,
+                                            containerColor = Color.White,
                                             contentColor = TadabburColors.EmeraldDark
                                         ),
+                                        shape = RoundedCornerShape(12.dp),
                                         modifier = Modifier.weight(1f),
                                         contentPadding = PaddingValues(vertical = 8.dp, horizontal = 8.dp)
                                     ) {
@@ -194,8 +207,9 @@ fun HomeScreen(
                                     }
                                     OutlinedButton(
                                         onClick = { onResumeStopped(false) },
-                                        border = BorderStroke(1.dp, TadabburColors.GoldPrimary),
+                                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.72f)),
                                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                                        shape = RoundedCornerShape(12.dp),
                                         modifier = Modifier.weight(1f),
                                         contentPadding = PaddingValues(vertical = 8.dp, horizontal = 8.dp)
                                     ) {
@@ -346,7 +360,7 @@ fun HomeScreen(
                             onClick = { onOpenSurah(surah.number, ayah.numberInSurah) },
                             modifier = Modifier.align(Alignment.End)
                         ) {
-                            Text("فتح المقطع ومقارنة الكتب الثمانية ←")
+                            Text("فتح المقطع والتدبر المتكامل ←")
                         }
                     }
                 }
