@@ -29,4 +29,7 @@ object ArabicNormalizer {
     }
 
     fun ayahEndOrnament(ayahNumber: Int): String = " ﴿${toArabicDigits(ayahNumber)}﴾ "
+
+    /** Non-breaking compact ornament so Justify never stretches a gap before the ayah rosette or orphans it on a new line. */
+    fun ayahEndOrnamentTight(ayahNumber: Int): String = "\u00A0﴿${toArabicDigits(ayahNumber)}﴾ "
 }

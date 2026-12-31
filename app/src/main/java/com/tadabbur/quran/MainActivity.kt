@@ -239,6 +239,7 @@ fun QuranTadabburApp(viewModel: MainViewModel = viewModel()) {
                                     },
                                     onSetTheme = { viewModel.setReadingTheme(it) },
                                     onSetShowPageFrame = { viewModel.setShowMushafPageFrame(it) },
+                                    onSetAutoFitMushafPage = { viewModel.setAutoFitMushafPage(it) },
                                     onAdjustFont = { viewModel.adjustFontSize(it) },
                                     onSetFontSize = { viewModel.setFontSize(it) },
                                     onAdjustTadabburFont = { viewModel.adjustTadabburFontSize(it) },

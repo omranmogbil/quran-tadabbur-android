@@ -32,15 +32,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
@@ -100,6 +106,7 @@ fun MushafPageScreen(
     onSaveJournal: (surah: Int, ayah: Int, title: String, body: String, action: String, bookId: String) -> Unit,
     onSetTheme: (ReadingTheme) -> Unit,
     onSetShowPageFrame: (Boolean) -> Unit,
+    onSetAutoFitMushafPage: (Boolean) -> Unit,
     onAdjustFont: (Float) -> Unit,
     onSetFontSize: (Float) -> Unit,
     onAdjustTadabburFont: (Float) -> Unit,
@@ -122,6 +129,12 @@ fun MushafPageScreen(
     var showSurahPropertiesSheet by remember { mutableStateOf(false) }
     var journalTarget by remember { mutableStateOf<Pair<Surah, Ayah>?>(null) }
 
+    var liveAutoFit by remember(uiState.settings.autoFitMushafPage) {
+        mutableStateOf(uiState.settings.autoFitMushafPage)
+    }
+    var effectiveAutoFitSp by remember {
+        mutableFloatStateOf(uiState.settings.quranFontSizeSp)
+    }
     var liveFontSizeSp by remember(uiState.settings.quranFontSizeSp) {
         mutableFloatStateOf(uiState.settings.quranFontSizeSp)
     }
@@ -269,12 +282,17 @@ fun MushafPageScreen(
         }
 
         val quranPinchMod = Modifier.pinchToZoomFont(
-            currentFontSizeSp = liveFontSizeSp,
-            minSp = 16f,
+            currentFontSizeSp = if (liveAutoFit) effectiveAutoFitSp else liveFontSizeSp,
+            minSp = 15f,
             maxSp = 44f,
-            onPreviewFontSize = { liveFontSizeSp = it },
-            onCommitFontSize = {
+            onPreviewFontSize = {
+                liveAutoFit = false
                 liveFontSizeSp = it
+            },
+            onCommitFontSize = {
+                liveAutoFit = false
+                liveFontSizeSp = it
+                onSetAutoFitMushafPage(false)
                 onSetFontSize(it)
             },
             onPinchActiveChanged = { isPinchingQuran = it }
@@ -315,6 +333,7 @@ fun MushafPageScreen(
                                             bismillah = content.quran.bismillah,
                                             palette = palette,
                                             showPageFrame = uiState.settings.showMushafPageFrame,
+                                            autoFitPage = liveAutoFit,
                                             fontSizeSp = liveFontSizeSp,
                                             stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
                                             stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
@@ -323,6 +342,9 @@ fun MushafPageScreen(
                                             selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
                                             selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
                                             tapSelectsAyah = false,
+                                            onComputedFontSize = { sp ->
+                                                if (rightPageNum == currentPageNumber) effectiveAutoFitSp = sp
+                                            },
                                             onToggleBars = ::toggleBars,
                                             onInspectAyah = { s, a -> onInspectAyah(s, a) }
                                         )
@@ -353,6 +375,7 @@ fun MushafPageScreen(
                                             bismillah = content.quran.bismillah,
                                             palette = palette,
                                             showPageFrame = uiState.settings.showMushafPageFrame,
+                                            autoFitPage = liveAutoFit,
                                             fontSizeSp = liveFontSizeSp,
                                             stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
                                             stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
@@ -361,6 +384,7 @@ fun MushafPageScreen(
                                             selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
                                             selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
                                             tapSelectsAyah = false,
+                                            onComputedFontSize = {},
                                             onToggleBars = ::toggleBars,
                                             onInspectAyah = { s, a -> onInspectAyah(s, a) }
                                         )
@@ -393,6 +417,7 @@ fun MushafPageScreen(
                                         bismillah = content.quran.bismillah,
                                         palette = palette,
                                         showPageFrame = uiState.settings.showMushafPageFrame,
+                                        autoFitPage = liveAutoFit,
                                         fontSizeSp = liveFontSizeSp,
                                         stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
                                         stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
@@ -401,6 +426,9 @@ fun MushafPageScreen(
                                         selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
                                         selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
                                         tapSelectsAyah = true,
+                                        onComputedFontSize = { sp ->
+                                            if (idx + 1 == currentPageNumber) effectiveAutoFitSp = sp
+                                        },
                                         onToggleBars = ::toggleBars,
                                         onInspectAyah = { s, a -> onInspectAyah(s, a) }
                                     )
@@ -493,6 +521,7 @@ fun MushafPageScreen(
                                     bismillah = content.quran.bismillah,
                                     palette = palette,
                                     showPageFrame = uiState.settings.showMushafPageFrame,
+                                    autoFitPage = liveAutoFit,
                                     fontSizeSp = liveFontSizeSp,
                                     stoppedSurah = uiState.settings.stoppedAyah?.surahNumber,
                                     stoppedAyah = uiState.settings.stoppedAyah?.ayahNumber,
@@ -501,6 +530,9 @@ fun MushafPageScreen(
                                     selectedSurah = uiState.comparedAyahRef?.surah ?: highlightSurah,
                                     selectedAyah = uiState.comparedAyahRef?.ayah ?: highlightAyah,
                                     tapSelectsAyah = false,
+                                    onComputedFontSize = { sp ->
+                                        if (idx + 1 == currentPageNumber) effectiveAutoFitSp = sp
+                                    },
                                     onToggleBars = ::toggleBars,
                                     onInspectAyah = { s, a -> onInspectAyah(s, a) }
                                 )
@@ -976,9 +1008,30 @@ fun MushafPageScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
+                            Text("ملء الصفحة تلقائياً (نمط المصحف المطبوع)", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                text = "يضبط حجم الخط وتباعد الأسطر تلقائياً لملء الصفحة بتوازن دون فراغ سفلي",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = liveAutoFit,
+                            onCheckedChange = { enabled ->
+                                liveAutoFit = enabled
+                                onSetAutoFitMushafPage(enabled)
+                            }
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text("إطار الصفحة الزخرفي", style = MaterialTheme.typography.labelLarge)
                             Text(
-                                text = "إطار مصحفي رقيق حول هوامش الصفحة",
+                                text = "إطار مصحفي رقيق حول النص مع هامش علوي وسفلي نظيف",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -994,12 +1047,40 @@ fun MushafPageScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("حجم خط المصحف (${ArabicNormalizer.toArabicDigits(uiState.settings.quranFontSizeSp.toInt())})")
+                        val shownSp = (if (liveAutoFit) effectiveAutoFitSp else liveFontSizeSp).toInt()
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("حجم خط المصحف (${ArabicNormalizer.toArabicDigits(shownSp)})")
+                            if (liveAutoFit) {
+                                Text(
+                                    text = "تلقائي لملء الصفحة (أو اضغط + / - للتخصيص)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilledTonalIconButton(onClick = { onAdjustFont(-2f) }) {
+                            FilledTonalIconButton(
+                                onClick = {
+                                    val base = if (liveAutoFit) effectiveAutoFitSp else liveFontSizeSp
+                                    val next = (base - 2f).coerceIn(15f, 44f)
+                                    liveAutoFit = false
+                                    liveFontSizeSp = next
+                                    onSetAutoFitMushafPage(false)
+                                    onSetFontSize(next)
+                                }
+                            ) {
                                 Icon(Icons.Rounded.Remove, contentDescription = "تصغير خط المصحف")
                             }
-                            FilledTonalIconButton(onClick = { onAdjustFont(2f) }) {
+                            FilledTonalIconButton(
+                                onClick = {
+                                    val base = if (liveAutoFit) effectiveAutoFitSp else liveFontSizeSp
+                                    val next = (base + 2f).coerceIn(15f, 44f)
+                                    liveAutoFit = false
+                                    liveFontSizeSp = next
+                                    onSetAutoFitMushafPage(false)
+                                    onSetFontSize(next)
+                                }
+                            ) {
                                 Icon(Icons.Rounded.Add, contentDescription = "تكبير خط المصحف")
                             }
                         }
@@ -1054,12 +1135,20 @@ fun MushafPageScreen(
     }
 }
 
+private data class ComputedPageLayout(
+    val fontSizeSp: Float,
+    val lineHeightSp: Float,
+    val fitsWithoutScroll: Boolean,
+    val centerVertically: Boolean
+)
+
 @Composable
 private fun MushafSinglePageCanvas(
     pageInfo: MushafPageInfo,
     bismillah: String,
     palette: ReaderPalette,
     showPageFrame: Boolean,
+    autoFitPage: Boolean,
     fontSizeSp: Float,
     stoppedSurah: Int?,
     stoppedAyah: Int?,
@@ -1068,175 +1157,338 @@ private fun MushafSinglePageCanvas(
     selectedSurah: Int?,
     selectedAyah: Int?,
     tapSelectsAyah: Boolean,
+    onComputedFontSize: (Float) -> Unit,
     onToggleBars: () -> Unit,
     onInspectAyah: (Int, Int) -> Unit
 ) {
     val haptics = LocalHapticFeedback.current
     val tapInteraction = remember { MutableInteractionSource() }
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val scrollState = rememberScrollState()
 
-    // Serene printed-Mushaf page with crisp paper, quiet corner metadata, vector illuminated Surah cartouche,
-    // and optional delicate margin frame. Never competes with HorizontalPager horizontal swipe!
-    MushafPageFrameOverlay(
-        showFrame = showPageFrame,
-        palette = palette,
+    // Reset vertical scroll cleanly whenever the page changes
+    LaunchedEffect(pageInfo.pageNumber) {
+        scrollState.scrollTo(0)
+    }
+
+    // Authentic Printed Madinah Mushaf Layout:
+    // Top corner metadata (Surah + Juz) sits cleanly ABOVE the frame;
+    // Middle MushafPageFrameOverlay frames ONLY the Quran text with balanced auto-fit / proportional spacing;
+    // Centered page number sits cleanly BELOW the frame (never overlapping frame lines!).
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.surface)
+            .clickable(interactionSource = tapInteraction, indication = null) { onToggleBars() }
+            .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
-        Column(
+        // Quiet outer top margin bar (outside the frame!)
+        Row(
             modifier = Modifier
-                .fillMaxSize()
-                .clickable(interactionSource = tapInteraction, indication = null) { onToggleBars() }
-                .padding(
-                    horizontal = if (showPageFrame) 20.dp else 18.dp,
-                    vertical = if (showPageFrame) 14.dp else 12.dp
-                )
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Ultra-minimalist printed Madani corner header (Surah name & Juz in quiet muted ink)
-            Row(
+            Text(
+                text = "سورة ${pageInfo.primarySurahName}",
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.metaInk
+            )
+            Text(
+                text = "الجزء ${ArabicNormalizer.toArabicDigits(pageInfo.juzNumber)}",
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.metaInk
+            )
+        }
+
+        // Framed Quran Page Body with Smart Auto-Fit & Proportional Line Distribution
+        MushafPageFrameOverlay(
+            showFrame = showPageFrame,
+            palette = palette,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            BoxWithConstraints(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .fillMaxSize()
+                    .padding(
+                        horizontal = if (showPageFrame) 18.dp else 10.dp,
+                        vertical = if (showPageFrame) 14.dp else 6.dp
+                    )
             ) {
-                Text(
-                    text = "سورة ${pageInfo.primarySurahName}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = palette.metaInk
-                )
-                Text(
-                    text = "الجزء ${ArabicNormalizer.toArabicDigits(pageInfo.juzNumber)}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = palette.metaInk
-                )
-            }
+                val maxWidthPx = constraints.maxWidth.coerceAtLeast(100)
+                val maxHeightPx = constraints.maxHeight.coerceAtLeast(140)
 
-            Spacer(Modifier.height(6.dp))
-
-            // Scrollable Verses: Single tap toggles overlay bars; Long press on any Ayah opens Integrated Tadabbur!
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                pageInfo.segments.forEach { seg ->
-                    if (seg.startsHere) {
-                        SurahOrnamentalBanner(
-                            surah = seg.surah,
-                            bismillah = bismillah,
-                            compact = true,
-                            palette = palette
-                        )
-                    }
-
-                    val annotated = remember(
-                        seg,
-                        stoppedSurah,
-                        stoppedAyah,
-                        playingSurah,
-                        playingAyah,
-                        selectedSurah,
-                        selectedAyah,
-                        palette
-                    ) {
-                        buildAnnotatedString {
-                            seg.ayahs.forEach { ayah ->
-                                val tag = "${seg.surah.number}:${ayah.numberInSurah}"
-                                val isStop = stoppedSurah == seg.surah.number && stoppedAyah == ayah.numberInSurah
-                                val isPlaying = playingSurah == seg.surah.number && playingAyah == ayah.numberInSurah
-                                val isSelected = selectedSurah == seg.surah.number && selectedAyah == ayah.numberInSurah
-                                val bg = when {
-                                    isPlaying -> palette.highlightAyahBg
-                                    isStop -> palette.stoppedAyahBg
-                                    isSelected -> palette.highlightAyahBg.copy(alpha = 0.55f)
-                                    else -> Color.Transparent
+                val segmentGapDp = 12.dp
+                val bannerOverheadPx = remember(pageInfo.pageNumber, density.density) {
+                    with(density) {
+                        var overhead = 0f
+                        pageInfo.segments.forEach { seg ->
+                            if (seg.startsHere) {
+                                overhead += 46.dp.toPx() + 10.dp.toPx()
+                                if (seg.surah.number != 1 && seg.surah.number != 9) {
+                                    overhead += 44.dp.toPx()
                                 }
-                                pushStringAnnotation(tag = "AYAH", annotation = tag)
-                                withStyle(
-                                    SpanStyle(
-                                        color = if (isPlaying) palette.accent else palette.ink,
-                                        background = bg
-                                    )
-                                ) {
-                                    append(ayah.textUthmani)
-                                }
-                                withStyle(
-                                    SpanStyle(
-                                        color = if (isStop) TadabburColors.GoldDark else palette.ayahRosette,
-                                        background = bg
-                                    )
-                                ) {
-                                    if (isStop) append(" ⚑")
-                                    append(ArabicNormalizer.ayahEndOrnament(ayah.numberInSurah))
-                                }
-                                pop()
                             }
                         }
+                        if (pageInfo.segments.size > 1) {
+                            overhead += (pageInfo.segments.size - 1) * segmentGapDp.toPx()
+                        }
+                        overhead.toInt()
                     }
+                }
+                val availTextHeightPx = (maxHeightPx - bannerOverheadPx).coerceAtLeast(100)
 
-                    var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
-
-                    fun findAyahAt(offset: androidx.compose.ui.geometry.Offset): Pair<Int, Int>? {
-                        val res = layoutResult ?: return null
-                        val charIndex = res.getOffsetForPosition(offset)
-                        val ann = annotated.getStringAnnotations(tag = "AYAH", start = charIndex, end = charIndex)
-                            .firstOrNull() ?: return null
-                        val parts = ann.item.split(":")
-                        val s = parts.getOrNull(0)?.toIntOrNull()
-                        val a = parts.getOrNull(1)?.toIntOrNull()
-                        return if (s != null && a != null) s to a else null
-                    }
-
-                    BasicText(
-                        text = annotated,
-                        style = TextStyle(
+                // Fast memoized layout solver:
+                // - In Auto-Fit mode: finds the optimal font size & proportional line-height so the page fills 94-98% cleanly!
+                // - In Manual Font mode: if text fits on screen, gently breathes line-height & vertically centers so there's
+                //   never an awkward blank void at the bottom; if text overflows, enables crisp vertical scrolling!
+                val layout = remember(
+                    pageInfo.pageNumber,
+                    maxWidthPx,
+                    availTextHeightPx,
+                    autoFitPage,
+                    fontSizeSp
+                ) {
+                    fun measureFor(sp: Float, lineFactor: Float): Pair<Int, Int> {
+                        var totalH = 0
+                        var totalLines = 0
+                        val ornamentSp = (sp * 0.78f).sp
+                        val baseStyle = TextStyle(
                             fontFamily = QuranFontFamily,
-                            fontSize = fontSizeSp.sp,
-                            lineHeight = (fontSizeSp * 1.94f).sp,
+                            fontSize = sp.sp,
+                            lineHeight = (sp * lineFactor).sp,
                             textAlign = TextAlign.Justify,
-                            color = palette.ink
-                        ),
-                        onTextLayout = { layoutResult = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .pointerInput(annotated, tapSelectsAyah) {
-                                detectTapGestures(
-                                    onTap = { pos ->
-                                        if (tapSelectsAyah) {
-                                            val hit = findAyahAt(pos)
-                                            if (hit != null) onInspectAyah(hit.first, hit.second) else onToggleBars()
-                                        } else {
-                                            onToggleBars()
-                                        }
-                                    },
-                                    onLongPress = { pos ->
-                                        val hit = findAyahAt(pos)
-                                        if (hit != null) {
-                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            onInspectAyah(hit.first, hit.second)
-                                        }
+                            lineBreak = LineBreak.Paragraph,
+                            hyphens = Hyphens.None
+                        )
+                        pageInfo.segments.forEach { seg ->
+                            val plain = buildAnnotatedString {
+                                seg.ayahs.forEach { ayah ->
+                                    append(ayah.textUthmani)
+                                    withStyle(SpanStyle(fontSize = ornamentSp)) {
+                                        append(ArabicNormalizer.ayahEndOrnamentTight(ayah.numberInSurah))
                                     }
-                                )
+                                }
                             }
-                    )
+                            val r = textMeasurer.measure(
+                                text = plain,
+                                style = baseStyle,
+                                constraints = Constraints(maxWidth = maxWidthPx)
+                            )
+                            totalH += r.size.height
+                            totalLines += r.lineCount
+                        }
+                        return totalH to totalLines
+                    }
+
+                    val totalChars = pageInfo.segments.sumOf { s -> s.ayahs.sumOf { it.textUthmani.length } }
+                    val isCeremonialShortPage = totalChars < 240
+
+                    if (autoFitPage) {
+                        val maxAutoSp = if (isCeremonialShortPage) 30f else 36f
+                        var lo = 13.5f
+                        var hi = maxAutoSp
+                        val targetH = (availTextHeightPx * 0.96f).toInt()
+                        repeat(8) {
+                            val mid = (lo + hi) * 0.5f
+                            val (h, _) = measureFor(mid, 1.88f)
+                            if (h <= targetH) lo = mid else hi = mid
+                        }
+                        val bestSp = (kotlin.math.floor(lo * 2f) / 2f).coerceIn(13.5f, maxAutoSp)
+                        val (baseH, lineCount) = measureFor(bestSp, 1.88f)
+                        val finalFactor = if (!isCeremonialShortPage && lineCount >= 7 && baseH > 0 && baseH < targetH) {
+                            val desired = (1.88f * (targetH.toFloat() / baseH.toFloat())).coerceIn(1.88f, 2.30f)
+                            val (checkH, _) = measureFor(bestSp, desired)
+                            if (checkH <= availTextHeightPx) desired else (desired - 0.08f).coerceAtLeast(1.88f)
+                        } else if (isCeremonialShortPage) {
+                            2.08f
+                        } else {
+                            1.88f
+                        }
+                        val (finalH, _) = measureFor(bestSp, finalFactor)
+                        ComputedPageLayout(
+                            fontSizeSp = bestSp,
+                            lineHeightSp = bestSp * finalFactor,
+                            fitsWithoutScroll = finalH <= availTextHeightPx + 4,
+                            centerVertically = true
+                        )
+                    } else {
+                        val baseFactor = 1.90f
+                        val (baseH, lineCount) = measureFor(fontSizeSp, baseFactor)
+                        if (baseH <= availTextHeightPx) {
+                            val targetH = (availTextHeightPx * 0.93f).toInt()
+                            val breathedFactor = if (!isCeremonialShortPage && lineCount >= 6 && baseH > 0 && baseH < targetH) {
+                                val desired = (baseFactor * (targetH.toFloat() / baseH.toFloat())).coerceIn(baseFactor, 2.24f)
+                                val (checkH, _) = measureFor(fontSizeSp, desired)
+                                if (checkH <= availTextHeightPx) desired else baseFactor
+                            } else {
+                                baseFactor
+                            }
+                            ComputedPageLayout(
+                                fontSizeSp = fontSizeSp,
+                                lineHeightSp = fontSizeSp * breathedFactor,
+                                fitsWithoutScroll = true,
+                                centerVertically = true
+                            )
+                        } else {
+                            ComputedPageLayout(
+                                fontSizeSp = fontSizeSp,
+                                lineHeightSp = fontSizeSp * baseFactor,
+                                fitsWithoutScroll = false,
+                                centerVertically = false
+                            )
+                        }
+                    }
+                }
+
+                LaunchedEffect(layout.fontSizeSp, autoFitPage) {
+                    if (autoFitPage) {
+                        onComputedFontSize(layout.fontSizeSp)
+                    }
+                }
+
+                val columnMod = if (layout.fitsWithoutScroll) {
+                    Modifier.fillMaxSize()
+                } else {
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                }
+
+                Column(
+                    modifier = columnMod,
+                    verticalArrangement = if (layout.centerVertically && layout.fitsWithoutScroll) {
+                        Arrangement.spacedBy(segmentGapDp, Alignment.CenterVertically)
+                    } else {
+                        Arrangement.spacedBy(segmentGapDp)
+                    }
+                ) {
+                    val ornamentSp = (layout.fontSizeSp * 0.78f).sp
+                    pageInfo.segments.forEach { seg ->
+                        if (seg.startsHere) {
+                            SurahOrnamentalBanner(
+                                surah = seg.surah,
+                                bismillah = bismillah,
+                                compact = true,
+                                palette = palette
+                            )
+                        }
+
+                        val annotated = remember(
+                            seg,
+                            stoppedSurah,
+                            stoppedAyah,
+                            playingSurah,
+                            playingAyah,
+                            selectedSurah,
+                            selectedAyah,
+                            palette,
+                            ornamentSp
+                        ) {
+                            buildAnnotatedString {
+                                seg.ayahs.forEach { ayah ->
+                                    val tag = "${seg.surah.number}:${ayah.numberInSurah}"
+                                    val isStop = stoppedSurah == seg.surah.number && stoppedAyah == ayah.numberInSurah
+                                    val isPlaying = playingSurah == seg.surah.number && playingAyah == ayah.numberInSurah
+                                    val isSelected = selectedSurah == seg.surah.number && selectedAyah == ayah.numberInSurah
+                                    val bg = when {
+                                        isPlaying -> palette.highlightAyahBg
+                                        isStop -> palette.stoppedAyahBg
+                                        isSelected -> palette.highlightAyahBg.copy(alpha = 0.55f)
+                                        else -> Color.Transparent
+                                    }
+                                    pushStringAnnotation(tag = "AYAH", annotation = tag)
+                                    withStyle(
+                                        SpanStyle(
+                                            color = if (isPlaying) palette.accent else palette.ink,
+                                            background = bg
+                                        )
+                                    ) {
+                                        append(ayah.textUthmani)
+                                    }
+                                    withStyle(
+                                        SpanStyle(
+                                            color = if (isStop) TadabburColors.GoldDark else palette.ayahRosette,
+                                            background = bg,
+                                            fontSize = ornamentSp
+                                        )
+                                    ) {
+                                        if (isStop) append("\u00A0⚑")
+                                        append(ArabicNormalizer.ayahEndOrnamentTight(ayah.numberInSurah))
+                                    }
+                                    pop()
+                                }
+                            }
+                        }
+
+                        var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+
+                        fun findAyahAt(offset: androidx.compose.ui.geometry.Offset): Pair<Int, Int>? {
+                            val res = layoutResult ?: return null
+                            val charIndex = res.getOffsetForPosition(offset)
+                            val ann = annotated.getStringAnnotations(tag = "AYAH", start = charIndex, end = charIndex)
+                                .firstOrNull() ?: return null
+                            val parts = ann.item.split(":")
+                            val s = parts.getOrNull(0)?.toIntOrNull()
+                            val a = parts.getOrNull(1)?.toIntOrNull()
+                            return if (s != null && a != null) s to a else null
+                        }
+
+                        BasicText(
+                            text = annotated,
+                            style = TextStyle(
+                                fontFamily = QuranFontFamily,
+                                fontSize = layout.fontSizeSp.sp,
+                                lineHeight = layout.lineHeightSp.sp,
+                                textAlign = TextAlign.Justify,
+                                lineBreak = LineBreak.Paragraph,
+                                hyphens = Hyphens.None,
+                                color = palette.ink
+                            ),
+                            onTextLayout = { layoutResult = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .pointerInput(annotated, tapSelectsAyah) {
+                                    detectTapGestures(
+                                        onTap = { pos ->
+                                            if (tapSelectsAyah) {
+                                                val hit = findAyahAt(pos)
+                                                if (hit != null) onInspectAyah(hit.first, hit.second) else onToggleBars()
+                                            } else {
+                                                onToggleBars()
+                                            }
+                                        },
+                                        onLongPress = { pos ->
+                                            val hit = findAyahAt(pos)
+                                            if (hit != null) {
+                                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                onInspectAyah(hit.first, hit.second)
+                                            }
+                                        }
+                                    )
+                                }
+                        )
+                    }
                 }
             }
+        }
 
-            // Quiet centered bottom page number (printed Madinah Mushaf style)
-            Spacer(Modifier.height(6.dp))
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = ArabicNormalizer.toArabicDigits(pageInfo.pageNumber),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = palette.metaInk
-                )
-            }
+        // Quiet outer bottom page number (cleanly below the frame!)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp, bottom = 2.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = ArabicNormalizer.toArabicDigits(pageInfo.pageNumber),
+                style = MaterialTheme.typography.labelMedium,
+                color = palette.metaInk
+            )
         }
     }
 }

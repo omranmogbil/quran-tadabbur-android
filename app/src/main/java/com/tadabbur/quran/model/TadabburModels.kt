@@ -192,6 +192,7 @@ data class AppSettings(
     val tadabburFontSizeSp: Float = 16f,
     val readingTheme: ReadingTheme = ReadingTheme.PARCHMENT,
     val showMushafPageFrame: Boolean = false,
+    val autoFitMushafPage: Boolean = true,
     val selectedReciterId: String = "ar.alafasy",
     val completedLectureIds: Set<String> = emptySet(),
     val attachedLectureAudio: Map<String, String> = emptyMap(),

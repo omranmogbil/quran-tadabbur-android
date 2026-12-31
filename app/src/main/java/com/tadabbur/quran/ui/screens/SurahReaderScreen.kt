@@ -41,6 +41,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -1085,7 +1087,8 @@ private fun PassageTadabburBlockCard(
             }
 
             // Clickable Uthmani Passage Text (2-finger pinch here zooms ONLY Quran font!)
-            val annotated = remember(block, stoppedSurah, stoppedAyah, playingSurah, playingAyah, palette) {
+            val ornamentSp = (fontSizeSp * 0.78f).sp
+            val annotated = remember(block, stoppedSurah, stoppedAyah, playingSurah, playingAyah, palette, ornamentSp) {
                 buildAnnotatedString {
                     block.ayahs.forEach { ayah ->
                         val isPlaying = playingSurah == surah.number && playingAyah == ayah.numberInSurah
@@ -1099,9 +1102,15 @@ private fun PassageTadabburBlockCard(
                         withStyle(SpanStyle(color = if (isPlaying) palette.accent else palette.ink, background = bg)) {
                             append(ayah.textUthmani)
                         }
-                        withStyle(SpanStyle(color = if (isStop) TadabburColors.GoldDark else palette.ayahRosette, background = bg)) {
-                            if (isStop) append(" ⚑")
-                            append(ArabicNormalizer.ayahEndOrnament(ayah.numberInSurah))
+                        withStyle(
+                            SpanStyle(
+                                color = if (isStop) TadabburColors.GoldDark else palette.ayahRosette,
+                                background = bg,
+                                fontSize = ornamentSp
+                            )
+                        ) {
+                            if (isStop) append("\u00A0⚑")
+                            append(ArabicNormalizer.ayahEndOrnamentTight(ayah.numberInSurah))
                         }
                         pop()
                     }
@@ -1115,6 +1124,8 @@ private fun PassageTadabburBlockCard(
                     fontSize = fontSizeSp.sp,
                     lineHeight = (fontSizeSp * 1.92f).sp,
                     textAlign = TextAlign.Justify,
+                    lineBreak = LineBreak.Paragraph,
+                    hyphens = Hyphens.None,
                     color = palette.ink
                 ),
                 modifier = Modifier

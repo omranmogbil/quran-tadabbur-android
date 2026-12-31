@@ -610,6 +610,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         persistSettings(_uiState.value.settings.copy(showMushafPageFrame = show))
     }
 
+    fun setAutoFitMushafPage(enabled: Boolean) {
+        persistSettings(_uiState.value.settings.copy(autoFitMushafPage = enabled))
+    }
+
     fun adjustFontSize(delta: Float) {
         setFontSize(_uiState.value.settings.quranFontSizeSp + delta)
     }
